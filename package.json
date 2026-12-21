@@ -1,13 +1,27 @@
 {
   "name": "@rmagroup/ui",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "The RMA design layer: tokens, element rules and the shared elements/ and layout/ components of vp-client and ship-client.",
   "license": "UNLICENSED",
-  "repository": { "type": "git", "url": "git+https://github.com/RMAGroup/rma-ui.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RMAGroup/rma-ui.git"
+  },
   "type": "module",
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "exports": {
-    "./*": { "svelte": "./dist/*", "default": "./dist/*" }
+    "./*.svelte": {
+      "types": "./dist/*.svelte.d.ts",
+      "svelte": "./dist/*.svelte",
+      "default": "./dist/*.svelte"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.css": "./dist/*.css"
   },
   "scripts": {
     "package": "svelte-kit sync && svelte-package",
