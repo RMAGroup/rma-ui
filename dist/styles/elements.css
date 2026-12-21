@@ -1,0 +1,8232 @@
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  position: relative;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  font-size: var(--font-size);
+}
+
+body {
+  color: var(--textColor);
+  background: var(--background);
+  box-sizing: border-box;
+  font-family: var(--font-sans);
+}
+
+p {
+  line-height: var(--line-height);
+  margin-bottom: 1rem;
+}
+
+a {
+  text-decoration: none;
+  color: var(--primary);
+}
+
+label {
+  display: block;
+}
+
+input,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  padding: var(--padding-button);
+  color: inherit;
+  border: 1px solid var(--lineColor);
+  border-radius: var(--borderRadius);
+  outline: none;
+  line-height: 1.2;
+  vertical-align: middle;
+  height: 38px;
+}
+
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  padding: var(--padding-button);
+  color: inherit;
+  border: 1px solid var(--lineColor);
+  border-radius: var(--borderRadius);
+  outline: none;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+
+input:not(:disabled):hover,
+select:not(:disabled):hover,
+textarea:not(:disabled):hover {
+  border-color: var(--border-hover);
+}
+
+select {
+  padding: var(--padding-select);
+  font-size: var(--font-size);
+}
+
+select.small,
+input.small {
+  padding: var(--padding-button-small);
+  font-size: var(--font-size-small);
+  height: 30px;
+}
+
+select.xtra-small,
+input.xtra-small {
+  padding: var(--padding-button-xtra-small);
+  font-size: var(--font-size-small);
+  height: 26px;
+}
+
+input.large,
+select.large {
+  padding: var(--padding-button-large);
+  font-size: var(--font-size-large);
+  height: 46px;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: var(--input-focus-ring);
+}
+
+input:disabled {
+  color: var(--text-disabled);
+  border: 1px solid var(--lineColor);
+}
+
+select:disabled {
+  color: var(--text-disabled);
+  border: 1px solid var(--lineColor);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.text-input-field {
+  width: 100%;
+  display: block;
+}
+
+.file-input-field {
+  display: block;
+}
+
+/* WHY: .file-picker__native is moved off-screen, not display:none, so it stays focusable; the chrome triggers
+   it with el.click(). */
+.file-picker {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.file-picker--disabled {
+  opacity: 0.7;
+}
+
+.file-picker__native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.file-picker__empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.file-picker__hint {
+  font-size: var(--font-size-small);
+}
+
+.file-picker__selected {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--line);
+  border-radius: var(--borderRadius);
+  background: var(--cardBg);
+  max-width: 100%;
+}
+
+.file-picker__filename {
+  font-size: var(--font-size-small);
+  font-weight: 500;
+  color: var(--textColor);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 16rem;
+}
+
+.file-picker__filesize {
+  font-size: var(--font-size-small);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.file-picker__clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 0 var(--space-xs);
+  margin-left: auto;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: var(--font-size-large);
+  line-height: 1;
+}
+
+.file-picker__clear:hover {
+  color: var(--textColor);
+}
+
+.file-picker__clear:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.select-wrapper {
+  display: block;
+  width: 100%;
+  /* WHY: position:relative anchors Selector.svelte's absolutely positioned .selector-list popup. */
+  position: relative;
+}
+
+.select-field {
+  width: 100%;
+  display: block;
+}
+
+/* WHY: in a toolbar's shrink-to-fit flex row a `width: 100%` wrapper can resolve narrower than its widest
+   option (an option was clipped to "Vendor Company Lin"). Floor it at its own max-content. */
+.view-toolbar__controls .select-wrapper {
+  min-width: max-content;
+}
+
+/* WHY: `width: max-content`, not `min-width: max-content` under `width: 100%`: a floor still claims a full
+   equal flex share in an uncrowded row; this is a fit. `flex: 0 0 auto` pins that width. Select.svelte's
+   native call sites never carry .selector-auto-width. An explicit-width override (.stale-sweep-days-select)
+   compounds with this class (3 classes against 2), so its width wins on
+   specificity, not source order. */
+.select-wrapper.selector-auto-width {
+  width: max-content;
+  flex: 0 0 auto;
+}
+
+/* WHY: height:0 + overflow:hidden keep the sizer out of the wrapper's height (it would push the popup's
+   top:100% anchor down); visibility:hidden takes it out of the accessibility tree and tab order while it
+   still counts in the width pass. Vertical padding is zeroed because under border-box a height:0 box with
+   padding still renders the padding's height. Each row is nowrap at the trigger's font size, so the
+   max-content width is the widest label plus the trigger's own side padding. */
+.selector-sizer {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  padding: var(--padding-select);
+  padding-top: 0;
+  padding-bottom: 0;
+  /* WHY: a flat value, because one side of a custom-property shorthand cannot be read inside calc(). Erring
+     wide costs a few spare px; erring narrow brings the label truncation back. */
+  padding-right: 2.5rem;
+}
+
+.selector-sizer span {
+  display: block;
+  white-space: nowrap;
+}
+
+/* WHY: measure at the trigger's per-tier font size: a large trigger (15px, above the 13px root) would
+   otherwise under-measure and ellipsize. */
+.selector-sizer.small,
+.selector-sizer.xtra-small {
+  font-size: var(--font-size-small);
+}
+
+.selector-sizer.large {
+  font-size: var(--font-size-large);
+}
+
+.selector-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  font-family: inherit;
+  font-size: var(--font-size);
+  padding: var(--padding-select);
+  color: inherit;
+  background: var(--cardBg);
+  border: 1px solid var(--lineColor);
+  border-radius: var(--borderRadius);
+  outline: none;
+  line-height: 1.2;
+  vertical-align: middle;
+  height: 38px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.selector-trigger:not(:disabled):hover {
+  border-color: var(--border-hover);
+}
+
+.selector-trigger:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: var(--input-focus-ring);
+}
+
+.selector-trigger:disabled {
+  color: var(--text-disabled);
+  border: 1px solid var(--lineColor);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.selector-trigger.small {
+  padding: var(--padding-button-small);
+  font-size: var(--font-size-small);
+  height: 30px;
+}
+
+.selector-trigger.xtra-small {
+  padding: var(--padding-button-xtra-small);
+  font-size: var(--font-size-small);
+  height: 26px;
+}
+
+.selector-trigger.large {
+  padding: var(--padding-button-large);
+  font-size: var(--font-size-large);
+  height: 46px;
+}
+
+.selector-trigger__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.selector-trigger__arrow {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.selector-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: var(--hover-container-z-index);
+  background: var(--cardBg);
+  border: var(--line);
+  border-radius: var(--borderRadius);
+  box-shadow: var(--shadow-2);
+  list-style: none;
+  margin: var(--space-xs) 0 0;
+  padding: var(--space-xs) 0;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.selector-option {
+  display: block;
+  width: 100%;
+  padding: var(--space-xs) var(--space-md);
+  cursor: pointer;
+  font-size: var(--font-size);
+  font-family: inherit;
+  background: none;
+  border: none;
+  text-align: left;
+  color: var(--textColor);
+  /* WHY: truncate rather than wrap: the list is pinned to the trigger's width, and a deliberately capped
+     trigger can be narrower than one option. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.selector-option:hover,
+.selector-option--highlighted {
+  background: var(--primary-tint-bg);
+}
+
+.selector-option--selected {
+  font-weight: 600;
+}
+
+.selector-option--resting {
+  color: var(--text-disabled);
+}
+
+.date-input-field {
+  width: 100%;
+  display: block;
+}
+
+.number-input-field {
+  width: 100%;
+  display: block;
+}
+
+.textarea-field {
+  width: 100%;
+  display: block;
+  resize: vertical;
+}
+
+.checkbox-wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* CONTRACT(Browser): the tick is white in the SVG because a data URI cannot read a custom property. */
+.checkbox-wrapper input[type="checkbox"],
+.picker-option input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  flex-shrink: 0;
+  border: 1.5px solid var(--text-disabled);
+  border-radius: var(--borderRadius);
+  background-color: var(--cardBg);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 12px;
+  cursor: pointer;
+  outline: none;
+  transition: background-color var(--transition-base), border-color var(--transition-base);
+}
+
+.checkbox-wrapper input[type="checkbox"]:hover:not(:disabled),
+.picker-option input[type="checkbox"]:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+
+.checkbox-wrapper input[type="checkbox"]:checked,
+.picker-option input[type="checkbox"]:checked {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  /* design-colour: reviewed - data URI cannot read --on-fill */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.2l2.4 2.4 4.6-5'/%3E%3C/svg%3E");
+}
+
+.checkbox-wrapper input[type="checkbox"]:focus-visible,
+.picker-option input[type="checkbox"]:focus-visible,
+.switch-input:focus-visible + .switch-track {
+  box-shadow: 0 0 0 2px var(--cardBg), 0 0 0 4px var(--primary);
+}
+
+.checkbox-wrapper input[type="checkbox"]:disabled,
+.picker-option input[type="checkbox"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.checkbox-wrapper__count {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--textColor);
+}
+
+.checkbox-wrapper--resting,
+.checkbox-wrapper--resting .status-mark,
+.checkbox-wrapper--resting .checkbox-wrapper__count {
+  color: var(--text-disabled);
+}
+
+.checkbox-wrapper--resting .checkbox-wrapper__count {
+  font-weight: 400;
+}
+
+.checkbox-wrapper--resting .status-mark__shape {
+  opacity: 0.55;
+}
+
+/* WHY: the real checkbox input is visually hidden, not removed, so label click, Space and Tab work natively. */
+.switch-label {
+  position: relative;
+  --switch-width: 32px;
+  --switch-height: 18px;
+  --switch-thumb-size: 14px;
+  --switch-thumb-offset: 2px;
+  --switch-thumb-travel: calc(var(--switch-width) - var(--switch-thumb-size) - var(--switch-thumb-offset) * 2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  cursor: pointer;
+  user-select: none;
+}
+
+.switch-label.disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.switch-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.switch-track {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: var(--switch-width);
+  height: var(--switch-height);
+  padding: var(--switch-thumb-offset);
+  border-radius: var(--radius-pill);
+  background-color: var(--text-disabled);
+  transition: background-color var(--transition-base);
+}
+
+.switch-label:hover .switch-input:not(:disabled):not(:checked) + .switch-track {
+  background-color: var(--border-hover);
+}
+
+.switch-input:checked + .switch-track {
+  background-color: var(--primary);
+}
+
+.switch-thumb {
+  display: block;
+  width: var(--switch-thumb-size);
+  height: var(--switch-thumb-size);
+  border-radius: var(--radius-pill);
+  background-color: var(--on-fill);
+  box-shadow: var(--shadow-1);
+  transition: transform var(--transition-base);
+}
+
+.switch-input:checked + .switch-track .switch-thumb {
+  transform: translateX(var(--switch-thumb-travel));
+}
+
+.switch-text {
+  font-size: var(--font-size);
+  color: var(--textColor);
+}
+
+/* WHY: compound so it outranks `.field label` (block, field-label type), which would otherwise collapse the
+   gap between the track and its text. */
+.field-control > .switch-label {
+  display: inline-flex;
+  margin-top: var(--space-sm);
+  font-size: var(--font-size);
+  font-weight: normal;
+  color: var(--textColor);
+}
+
+.field-control > .status-text {
+  display: block;
+  margin-top: var(--space-xs);
+}
+
+.field-control > .status-mark {
+  display: flex;
+  margin-top: var(--space-xs);
+}
+
+button,
+.button-picture {
+  cursor: pointer;
+  padding: var(--padding-button);
+  font-size: inherit;
+  font-family: inherit;
+  color: var(--textColor);
+  background-color: var(--cardBg);
+  border: 1px solid var(--lineColorStrong);
+  border-radius: var(--borderRadius);
+  line-height: 1.2;
+  vertical-align: middle;
+  white-space: nowrap;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base);
+}
+
+button.small,
+.button-picture.small {
+  padding: var(--padding-button-small);
+  font-size: var(--font-size-small);
+  height: 30px;
+}
+
+button.xtra-small {
+  padding: var(--padding-button-xtra-small);
+  font-size: var(--font-size-small);
+  height: 26px;
+}
+
+button.large {
+  padding: var(--padding-button-large);
+  font-size: var(--font-size-large);
+  height: 46px;
+}
+
+button.medium {
+  height: 38px;
+}
+
+button.xlarge {
+  padding: var(--padding-button-xlarge);
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+button.primary,
+.button-picture.primary {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-fill);
+}
+
+.button-picture {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  user-select: none;
+}
+
+button.primary:not(:disabled):hover {
+  background-color: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+button.primary:disabled {
+  cursor: auto;
+  background-color: var(--primary-disabled);
+  border-color: var(--primary-disabled);
+}
+
+button.danger {
+  background: var(--confirm);
+  color: var(--on-fill);
+  border: 1px solid var(--confirm);
+}
+
+button.danger:not(:disabled):hover {
+  background: var(--confirm-hover);
+  border-color: var(--confirm-hover);
+}
+
+/* WHY: solid red at 0.7 opacity reads as a pink button, so a disabled confirm looks like any other disabled
+   button. */
+button.danger:disabled {
+  background: var(--cardBg);
+  color: var(--textColor);
+  border-color: var(--lineColorStrong);
+}
+
+/* WHY: a destructive trigger is neutral at rest; red fills only the final confirm (button.danger), never the
+   trigger. */
+button.danger-trigger:not(:disabled):hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+/* WHY: matches vp-client's disabled button, the design source: a light fade of 0.7 and no not-allowed cursor. */
+button:disabled {
+  opacity: 0.7;
+}
+
+button.link {
+  text-decoration: none;
+  color: var(--primary);
+  border: none;
+  padding: 0;
+  margin: 0;
+  background: none;
+  height: auto;
+}
+
+button.text {
+  color: inherit;
+  border: none;
+  padding: 0;
+  margin: 0;
+  background: none;
+  height: auto;
+  font-weight: inherit;
+  text-align: inherit;
+  cursor: default;
+}
+
+.btn-small {
+  padding: 0.1rem 1rem;
+}
+
+.grid {
+  display: grid;
+  grid-gap: 0.3rem;
+}
+
+section,
+.section {
+  margin: 1rem 0;
+}
+
+.container {
+  height: 100%;
+  max-width: min(97%, 1200px);
+  display: flex;
+  flex-direction: column;
+  margin: 0 auto;
+}
+
+.is-full-width {
+  max-width: 97%;
+  margin-inline: auto;
+}
+
+.is-full-height {
+  height: 100%;
+}
+
+.center {
+  display: flex;
+  justify-content: center;
+}
+
+.center-y {
+  height: 100%;
+  display: flex;
+  justify-content: start;
+  align-items: center;
+}
+
+.actions {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+}
+
+.actions>* {
+  margin: 0 0.5rem;
+}
+
+.actions>*:first-child {
+  margin-left: 0;
+}
+
+.stacked {
+  display: grid;
+  grid-gap: 0.5rem;
+  justify-items: start;
+  align-items: flex-start;
+}
+
+.stacked.end {
+  justify-items: end;
+}
+
+table {
+  border-collapse: collapse;
+  border-top: var(--line);
+  width: 100%;
+  box-shadow: var(--shadow-1);
+  background: var(--cardBg);
+}
+
+th,
+td {
+  padding: 0.5rem 1rem;
+  border-bottom: var(--line);
+}
+
+th {
+  background: var(--surface-hover);
+  text-align: left;
+}
+
+tr {
+  background: var(--cardBg);
+}
+
+tr:hover {
+  background: var(--surface-subtle);
+}
+
+table td.row {
+  display: grid;
+  grid-gap: 0.3rem;
+}
+
+.form {
+  background: var(--cardBg);
+  display: grid;
+}
+
+.form-panel label,
+.scan-form-layout label {
+  font-weight: var(--form-label-font-weight);
+  font-size: var(--form-label-font-size);
+  color: var(--form-label-color);
+  margin-bottom: 0.25rem;
+}
+
+.form-control-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.form-control-inline select,
+.form-control-inline button {
+  margin: 0;
+  vertical-align: middle;
+}
+
+.view-toggle {
+  display: inline-flex;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--lineColor);
+  border-radius: var(--borderRadius);
+  overflow: hidden;
+}
+
+.view-toggle button {
+  padding: 0.1rem 1rem;
+  border: none;
+  border-radius: 0;
+  background: var(--cardBg);
+  color: var(--textColor);
+  font-size: var(--font-size-small);
+  cursor: pointer;
+}
+
+.view-toggle button:not(:last-child) {
+  border-right: 1px solid var(--lineColor);
+}
+
+.view-toggle button.active {
+  background-color: var(--primary);
+  color: var(--on-fill);
+}
+
+.view-toggle button:not(.active):hover {
+  background: var(--surface-hover);
+}
+
+.segmented-control {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  /* WHY: keeps flex/grid parents from stretching this inline element full-width */
+  align-self: start;
+  justify-self: start;
+  width: fit-content;
+  /* WHY: a flex parent must not shrink this below its natural width: overflow:hidden would clip labels before
+     the grid tracks collapse */
+  flex-shrink: 0;
+  border: 1px solid var(--lineColor);
+  border-radius: var(--borderRadius);
+  overflow: hidden;
+}
+
+.segmented-control__option {
+  padding: 0.25rem 1rem;
+  border: none;
+  border-radius: 0;
+  background: var(--cardBg);
+  color: var(--textColor);
+  font-size: var(--font-size-small);
+  cursor: pointer;
+  outline: none;
+  text-align: center;
+}
+
+.segmented-control__option:not(:last-child) {
+  border-right: 1px solid var(--lineColor);
+}
+
+.segmented-control__option--pressed {
+  background-color: var(--primary);
+  color: var(--on-fill);
+}
+
+.segmented-control__option:not(.segmented-control__option--pressed):not(:disabled):hover {
+  background: var(--surface-subtle);
+}
+
+.segmented-control__option:focus-visible {
+  outline: none;
+  box-shadow: var(--input-focus-ring);
+  position: relative;
+  z-index: 1;
+}
+
+.segmented-control__option:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.segmented-control--stages {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: center;
+  border: 0;
+  border-radius: 0;
+  min-width: 0;
+}
+
+.segmented-control--stages .segmented-control__option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: 30px;
+  padding: 0 var(--space-sm);
+  background: transparent;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.segmented-control--stages .segmented-control__option:not(:last-child) {
+  border-right: 0;
+}
+
+.segmented-control--stages .segmented-control__option--pressed {
+  background: transparent;
+  color: var(--textColor);
+  font-weight: 500;
+  box-shadow: inset 0 -2px 0 var(--primary);
+}
+
+.segmented-control--stages .segmented-control__option:not(.segmented-control__option--pressed):not(:disabled):hover {
+  background: var(--surface-hover);
+}
+
+.segmented-control__count {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--textColor);
+}
+
+.segmented-control--stages .segmented-control__option--resting:not(.segmented-control__option--pressed),
+.segmented-control--stages .segmented-control__option--resting:not(.segmented-control__option--pressed) .status-mark,
+.segmented-control--stages .segmented-control__option--resting:not(.segmented-control__option--pressed) .segmented-control__count {
+  color: var(--text-disabled);
+  font-weight: 400;
+}
+
+.segmented-control--stages .segmented-control__option--resting:not(.segmented-control__option--pressed) .status-mark__shape {
+  opacity: 0.55;
+}
+
+/* WHY: compounded with button.small / button.xtra-small (and the .view-toolbar override) so it beats the base
+   button padding and height on specificity, not source order. */
+button.small.help-button,
+button.xtra-small.help-button,
+.view-toolbar button.small.help-button,
+.view-toolbar button.xtra-small.help-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+button.small.help-button,
+.view-toolbar button.small.help-button {
+  width: 18px;
+  height: 18px;
+}
+
+button.xtra-small.help-button,
+.view-toolbar button.xtra-small.help-button {
+  width: 16px;
+  height: 16px;
+}
+
+button.small.help-button:hover:not(:disabled),
+button.small.help-button:focus-visible,
+button.small.help-button:active:not(:disabled),
+button.xtra-small.help-button:hover:not(:disabled),
+button.xtra-small.help-button:focus-visible,
+button.xtra-small.help-button:active:not(:disabled),
+.view-toolbar button.small.help-button:hover:not(:disabled),
+.view-toolbar button.xtra-small.help-button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--primary);
+}
+
+.help-content {
+  padding: var(--panel-padding);
+}
+
+.help-content p {
+  margin: 0 0 var(--space-lg);
+}
+
+.help-content p:last-child {
+  margin-bottom: 0;
+}
+
+/* WHY: lists carry the same paragraph rhythm, or the paragraph after a list lands on its last item. */
+.help-content ul,
+.help-content ol {
+  margin: 0 0 var(--space-lg) var(--space-xl);
+  padding: 0;
+}
+
+.help-content li {
+  margin: 0 0 var(--space-xs);
+}
+
+/* WHY: lane backgrounds and the elbow are absolutely placed grid items so they take no cell; one row per step
+   keeps the two lanes level. */
+.help-content .hvw-intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xl);
+}
+
+.help-content .hvw-intro p {
+  margin: 0;
+}
+
+.hvw-lanes {
+  --hvw-pad: var(--space-sm);
+  --hvw-gutter: var(--space-xl);
+  --hvw-gap: var(--space-xl);
+  --hvw-line: var(--border-hover);
+  --hvw-line-top: 1.1rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--hvw-pad) minmax(0, 1fr) var(--hvw-pad) var(--hvw-gutter) var(--hvw-pad) minmax(0, 1fr) var(--hvw-pad);
+  grid-template-rows: repeat(9, auto);
+  row-gap: var(--hvw-gap);
+  padding-block: var(--space-lg);
+}
+
+.hvw-lane-bg {
+  position: absolute;
+  grid-row: 1 / span 9;
+  top: calc(-1 * var(--space-lg));
+  bottom: calc(-1 * var(--space-lg));
+  left: 0;
+  right: 0;
+  background: var(--surface-subtle);
+  border-radius: var(--card-border-radius);
+}
+
+.hvw-lane-bg--left {
+  grid-column: 1 / span 3;
+}
+
+.hvw-lane-bg--right {
+  grid-column: 5 / span 3;
+}
+
+.hvw-cell {
+  min-width: 0;
+}
+
+.hvw-cell--left {
+  grid-column: 2;
+}
+
+.hvw-cell--right {
+  grid-column: 6;
+}
+
+.hvw-lane-heading {
+  margin-bottom: calc(-1 * var(--space-sm));
+}
+
+.hvw-lane-heading__title {
+  font-weight: 600;
+}
+
+.hvw-lane-heading__request {
+  font-size: var(--font-size-small);
+  color: var(--text-muted);
+}
+
+.hvw-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.hvw-step > .hvw-card,
+.hvw-step > .hvw-action {
+  align-self: stretch;
+  flex: 1; /* WHY: fills the cell, so the connector below starts at the card's own bottom edge */
+}
+
+.hvw-step::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  height: var(--hvw-gap);
+  border-left: 2px solid var(--hvw-line);
+  transform: translateX(-1px);
+}
+
+.hvw-step--arrow::after {
+  height: calc(var(--hvw-gap) - 5px);
+}
+
+.hvw-step--arrow::before {
+  content: '';
+  position: absolute;
+  top: calc(100% + var(--hvw-gap) - 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  border-top: 6px solid var(--hvw-line);
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+}
+
+.hvw-where {
+  flex: 1; /* WHY: a caption is the last thing in its step: it fills the cell and sits on the connector */
+  display: flex;
+  align-items: flex-end;
+  font-size: var(--font-size-small);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.hvw-action {
+  padding: var(--space-sm) var(--space-md);
+  text-align: center;
+  background: var(--surface-inset);
+  border-radius: var(--card-border-radius);
+}
+
+.hvw-card {
+  padding: var(--space-sm) var(--space-md);
+  background: var(--cardBg);
+  border: var(--line);
+  border-radius: var(--card-border-radius);
+}
+
+.hvw-card__meaning,
+.hvw-card__list {
+  margin: 0;
+}
+
+.hvw-card__meaning {
+  color: var(--text-muted);
+}
+
+.hvw-note {
+  color: var(--text-muted);
+}
+
+/* WHY: a long status word wraps inside the card, so it never runs under a neighbour. */
+.hvw-card .status-mark {
+  white-space: normal;
+}
+
+.hvw-card__or {
+  margin: 0 0 0 19px; /* WHY: under the words: the 12px mark plus its 7px gap */
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.hvw-card__list {
+  padding-left: var(--space-xl);
+}
+
+.hvw-card__strong {
+  font-weight: 600;
+  color: var(--textColor);
+}
+
+.hvw-emphasis {
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.hvw-join {
+  position: absolute;
+  pointer-events: none;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
+.hvw-join::before,
+.hvw-join::after {
+  content: '';
+  position: absolute;
+}
+
+.hvw-join--rise {
+  grid-column: 4 / span 2;
+  grid-row: 7 / span 2;
+}
+
+.hvw-join--rise::before {
+  left: calc(var(--hvw-gutter) / 2 - 1px);
+  top: calc(var(--hvw-line-top) - 1px);
+  bottom: calc(-1 * var(--hvw-gap));
+  border-left: 2px solid var(--hvw-line);
+}
+
+.hvw-join--rise::after {
+  left: calc(var(--hvw-gutter) / 2 - 1px);
+  right: 0;
+  top: calc(var(--hvw-line-top) - 1px);
+  border-top: 2px solid var(--hvw-line);
+}
+
+.hvw-join--in {
+  grid-column: 3 / span 2;
+  grid-row: 9 / span 1;
+}
+
+.hvw-join--in::before {
+  left: 0;
+  width: calc(var(--hvw-pad) + var(--hvw-gutter) / 2 + 1px);
+  top: calc(var(--hvw-line-top) - 1px);
+  border-top: 2px solid var(--hvw-line);
+}
+
+.hvw-join--in::after {
+  left: calc(var(--hvw-pad) + var(--hvw-gutter) / 2 - 1px);
+  top: 0;
+  height: var(--hvw-line-top);
+  border-left: 2px solid var(--hvw-line);
+}
+
+/* WHY: absolutely positioned: an open-ended placement would run to the grid's padding edge. */
+.hvw-join--head {
+  grid-column: 5 / span 1;
+  grid-row: 7 / span 1;
+}
+
+.hvw-join--head::after {
+  right: 0;
+  top: var(--hvw-line-top);
+  transform: translateY(-50%);
+  border-left: 6px solid var(--hvw-line);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+}
+
+.hvw-changes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-top: var(--space-2xl);
+}
+
+.help-content .hvw-changes__title {
+  margin: 0;
+  font-size: var(--font-size-large);
+  font-weight: 600;
+}
+
+.help-content .hvw-changes__text {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.hvw-loop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+.hvw-loop__links {
+  min-width: max-content; /* WHY: the widest button picture plus its border, never 2px short */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.hvw-loop__forward,
+.hvw-loop__back {
+  position: relative;
+  width: 100%;
+  min-width: 4rem;
+  border-top: 2px solid var(--border-hover);
+}
+
+.hvw-loop__forward::after,
+.hvw-loop__back::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+}
+
+.hvw-loop__forward::after {
+  right: -2px;
+  border-left: 6px solid var(--border-hover);
+}
+
+.hvw-loop__back::after {
+  left: -2px;
+  border-right: 6px solid var(--border-hover);
+}
+
+.placeholder-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.placeholder-fields input {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.email-rendered {
+  padding: var(--padding-button);
+  max-height: 24rem;
+  overflow: auto;
+  border: 1px solid var(--email-line);
+  border-radius: var(--borderRadius);
+  background-color: var(--email-surface);
+  color: var(--email-text);
+}
+
+.code-block {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: var(--font-size-small);
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0;
+  padding: var(--padding-button);
+  max-height: 24rem;
+  overflow: auto;
+  border: 1px solid var(--lineColor);
+  border-radius: var(--borderRadius);
+  background-color: var(--surface-subtle);
+  color: var(--textColor);
+}
+
+.read-only-field {
+  display: block;
+  padding: var(--padding-button);
+  height: 38px;
+  line-height: 1.2;
+  vertical-align: middle;
+  border: 1px solid var(--lineColor);
+  border-radius: var(--borderRadius);
+  background-color: var(--surface-subtle);
+  color: var(--textColor);
+}
+
+.alert {
+  color: var(--danger);
+  background-color: var(--danger-tint-bg);
+}
+
+.line-through {
+  text-decoration: line-through;
+}
+
+.warning {
+  color: var(--warning);
+}
+
+img {
+  display: block;
+}
+
+.has-text-left {
+  text-align: left;
+}
+
+.global-spacing {
+  padding: 1rem 0;
+}
+
+.has-text-right {
+  text-align: right;
+}
+
+.has-text-centered {
+  text-align: center;
+}
+
+.space-between {
+  display: flex;
+  align-items: top;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.level {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 1rem;
+  min-height: 2rem;
+}
+
+.level-left {
+  justify-content: flex-start;
+}
+
+.level-right {
+  justify-content: flex-end;
+}
+
+.level.wrap {
+  flex-wrap: wrap;
+}
+
+.flex {
+  display: flex;
+  gap: 1rem;
+}
+
+.flex--row {
+  flex-direction: row; 
+}
+
+.flex--column {
+  flex-direction: column; 
+}
+
+.flex--gap-none {
+  gap: 0; 
+}
+
+.flex--gap-extra-small {
+  gap: var(--space-xs); 
+}
+
+.flex--gap-small {
+  gap: var(--space-sm); 
+}
+
+.flex--gap-medium {
+  gap: var(--space-lg); 
+}
+
+.flex--gap-large {
+  gap: var(--space-xl); 
+}
+
+.flex--gap-extra-large {
+  gap: var(--space-3xl); 
+}
+
+.flex--justify-start {
+  justify-content: flex-start; 
+}
+
+.flex--justify-end {
+  justify-content: flex-end; 
+}
+
+.flex--justify-center {
+  justify-content: center; 
+}
+
+.flex--justify-space-between {
+  justify-content: space-between; 
+}
+
+.flex--justify-space-around {
+  justify-content: space-around; 
+}
+
+.flex--align-start {
+  align-items: flex-start; 
+}
+
+.flex--align-end {
+  align-items: flex-end; 
+}
+
+.flex--align-center {
+  align-items: center; 
+}
+
+.flex--align-stretch {
+  align-items: stretch; 
+}
+
+.flex--align-baseline {
+  align-items: baseline; 
+}
+
+.flex--wrap {
+  flex-wrap: wrap; 
+}
+
+.flex--inline {
+  display: inline-flex; width: auto; 
+}
+
+/* WHY: the actions group is pinned to the line's right edge, so View / Download / Remove line up on every
+   row, even one that holds several files. */
+.file-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.file-line__info {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.file-line__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-inline-start: auto;
+}
+
+button.has-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* WHY: square via aspect-ratio: the height comes from the size class, so it matches the text buttons of the
+   same size beside it. */
+button.icon-only {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  width: auto;
+  aspect-ratio: 1;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.stack.stack-xs {
+  gap: var(--space-xs); 
+}
+
+.stack.stack-sm {
+  gap: var(--space-sm); 
+}
+
+.stack.stack-md {
+  gap: var(--space-md); 
+}
+
+.stack.stack-lg {
+  gap: var(--space-lg); 
+}
+
+.stack.stack-xl {
+  gap: var(--space-xl); 
+}
+
+.panel {
+  background: var(--cardBg);
+  border: var(--line);
+  border-radius: var(--card-border-radius);
+  padding: var(--island-padding-y) var(--island-padding-x);
+  /* WHY: a Panel is a <section>, and the global `section` rule gives it a 1rem block margin: islands are
+     spaced by their container, never by their own margin. */
+  margin: 0;
+  min-width: 0;
+}
+
+/* WHY: pages not on DetailHeader / DetailLayout put a Panel (or a Stack) straight into the page scroller or
+   the pinned strip, under a header with no padding of its own. This 1rem holds the first block off the
+   header's bottom rule and the last block of a pinned strip off the scroller. */
+:where(.view-scroll,
+.view-pinned) > :where(.panel,
+.stack):first-child {
+  margin-top: var(--space-lg);
+}
+
+.view-pinned > :where(.panel,
+.stack):last-child {
+  margin-bottom: var(--space-lg);
+}
+
+:where(.view-scroll,
+.view-pinned) > .panel + .panel {
+  margin-top: var(--space-sm);
+}
+
+/* WHY: the island is the sheet, so a table in it gives up the global table shadow and top rule (a card inside
+   a card would carry two edges). */
+.panel .data-table {
+  box-shadow: none;
+  border-top: none;
+}
+
+.panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-sm);
+}
+
+/* WHY: when the island is narrow the question drops under the title instead of being cut off. */
+.panel-head__lead {
+  display: flex;
+  /* WHY: centred, not baseline: a control in the heading is taller than the title, and baseline alignment
+     would hang its box below the title. */
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 var(--space-sm);
+  min-width: 0;
+}
+
+.panel-heading {
+  margin: 0;
+  font-size: var(--font-size);
+  font-weight: 600;
+  line-height: var(--line-height);
+  color: var(--text-strong);
+}
+
+.panel-heading .md-count {
+  margin-left: 0.5em;
+  font-weight: normal;
+}
+
+/* WHY: muted and regular, so the dot reads as a separator and not as part of the name. */
+.panel-heading__dot {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.panel-subtitle {
+  color: var(--text-muted);
+  min-width: 0;
+}
+
+/* WHY: the trailing side pulls its block margin in, so a 26px copy icon or small button never makes the head
+   row taller than its text. */
+.panel-head__trailing {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  flex: none;
+  margin-block: calc(-1 * var(--space-xs));
+}
+
+.panel-head__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+  white-space: nowrap;
+}
+
+.money-band {
+  margin: var(--space-md) calc(-1 * var(--island-padding-x)) 0;
+  padding: var(--space-sm) var(--island-padding-x) var(--space-md);
+  background: var(--surface-money);
+}
+
+.money-band:last-child {
+  margin-bottom: calc(-1 * var(--island-padding-y));
+  border-radius: 0 0 var(--card-border-radius) var(--card-border-radius);
+}
+
+.money-band + .money-band {
+  margin-top: 0;
+  border-top: var(--line);
+}
+
+.money-band__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-sm);
+  /* WHY: the 26px copy icon never makes the head taller than its text */
+  min-height: calc(var(--line-height) * 1em);
+}
+
+.money-band__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.money-band__title {
+  margin: 0;
+  font-size: var(--font-size);
+  font-weight: 600;
+  line-height: var(--line-height);
+  color: var(--text-strong);
+}
+
+.remittance-slip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  font-size: var(--font-size);
+  line-height: var(--field-row-pitch);
+  overflow-wrap: anywhere;
+}
+
+.remittance-slip p {
+  margin: 0;
+}
+
+.remittance-slip__bank {
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.remittance-slip__line {
+  color: var(--textColor);
+}
+
+.remittance-slip__identifiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-xl);
+}
+
+.remittance-slip__identifier {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  max-width: 100%;
+}
+
+.remittance-slip__label {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.remittance-slip__value {
+  min-width: 0;
+  font-family: var(--font-mono);
+  color: var(--textColor);
+}
+
+.panel-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.panel-section-title {
+  font-size: var(--font-size);
+  font-weight: 600;
+  color: var(--textColor);
+  margin: 0;
+}
+
+.panel-chip {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--surface-inset);
+  color: var(--text-muted);
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--borderRadius);
+  white-space: nowrap;
+}
+
+.panel-chip-danger {
+  background: var(--danger-tint-bg);
+  color: var(--danger);
+}
+
+.panel-chip-info {
+  background: var(--primary-tint-bg);
+  color: var(--primary);
+}
+
+.panel-chip-env-staging {
+  background: var(--env-staging);
+  color: var(--env-badge-text);
+}
+
+.panel-chip-env-local {
+  background: var(--env-local);
+  color: var(--env-badge-text);
+}
+
+/* WHY: compound selector, so it beats the base button rule. */
+button.copy-button,
+button.bank-layout-button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color var(--transition-base), color var(--transition-base), opacity var(--transition-base);
+}
+
+button.copy-button:hover:not(:disabled),
+button.bank-layout-button:hover:not(:disabled) {
+  background: var(--wash-hover);
+  color: var(--textColor);
+}
+
+button.copy-button--copied {
+  color: var(--success);
+}
+
+/* WHY: one text line tall, so a table row or field row never grows for it. A touch screen has no hover, so
+   there it is always shown. */
+button.copy-button--inline {
+  flex: none;
+  height: calc(var(--line-height) * 1em);
+  opacity: 0;
+}
+
+.copy-host:hover > button.copy-button--inline,
+.copy-host:focus-within > button.copy-button--inline,
+button.copy-button--inline:focus-visible,
+button.copy-button--inline.copy-button--copied {
+  opacity: 1;
+}
+
+@media (hover: none) {
+
+  button.copy-button--inline {
+    opacity: 1;
+  }
+}
+
+.copy-host {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  max-width: 100%;
+  min-width: 0;
+}
+
+.panel-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--borderRadius);
+  margin-bottom: var(--space-md);
+  font-size: var(--font-size-small);
+  border: 1px solid;
+}
+
+.panel-notice--alert {
+  background: var(--danger-tint-bg);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.panel-notice--warning {
+  /* WHY: dark text, not honey: honey on its own tint over the page ground is 4.15:1, under AA. The border and
+     the honey diamond carry the warning. */
+  background: var(--warning-tint-bg);
+  color: var(--text-strong);
+  border-color: var(--warning);
+}
+
+.panel-notice--fyi {
+  background: var(--primary-tint-bg);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+/* WHY: no green tint exists, so the strip sits on the card ground with a jade border and the words stay dark. */
+.panel-notice--success {
+  background: var(--cardBg);
+  color: var(--text-strong);
+  border-color: var(--success);
+}
+
+.panel-notice__icon {
+  flex: none;
+  display: inline-flex;
+}
+
+.panel-notice__icon .status-mark__shape {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* WHY: only 400, 500 and 600 are loaded: a bold name is 600, not a faked 700. */
+.panel-notice__details strong {
+  font-weight: 600;
+}
+
+.panel-notice__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.panel-notice__headline {
+  font-weight: 600;
+}
+
+.panel-notice > a {
+  flex: none;
+  white-space: nowrap;
+}
+
+.panel-notice--stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-xs);
+}
+
+.duplicates-heading {
+  font-weight: 600;
+}
+
+.duplicates-strong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs);
+  font-weight: 600;
+}
+
+.duplicates-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.duplicates-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+
+.duplicates-kind {
+  color: var(--text-muted);
+  min-width: 11em;
+}
+
+.duplicates-reason {
+  font-style: italic;
+}
+
+.duplicates-meta {
+  color: var(--text-muted);
+}
+
+/* WHY: the child combinator is deliberate: Panel's own notice renders .panel-notice one level deeper, inside
+   <section class="panel">, and a descendant selector would reach through that wrapper and add this margin to
+   it. */
+.view-pinned > .panel-notice {
+  margin-top: var(--space-md);
+}
+
+/* WHY: under the Stepper the notice is part of the detail stack, so it keeps the same space-sm between
+   islands and none of its own below (the strip's padding-bottom is that space). */
+.view-pinned:has(> .stepper) > .panel-notice {
+  margin: var(--space-sm) 0 0;
+}
+
+.payment-context {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs) var(--space-sm);
+  font-weight: 600;
+}
+
+.payment-context__code {
+  color: var(--text-muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-subhead {
+  margin: var(--space-xl) 0 var(--space-sm) 0;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.section-head {
+  margin: 0 0 var(--space-md) 0;
+  font-size: var(--font-size-lg);
+}
+
+.subhead {
+  margin: 0 0 var(--space-sm) 0;
+  font-size: var(--font-size);
+  font-weight: 600;
+}
+
+.section-head .md-count,
+.subhead .md-count {
+  margin-left: 0.5em;
+  font-weight: normal;
+}
+
+.cols {
+  display: grid;
+  gap: var(--space-md) var(--space-xl);
+  /* WHY: grid-template-columns is set inline by the Cols component (auto-fit + minmax). */
+}
+
+/* MUST-MATCH(src/lib/components/elements/Cols.svelte): Cols reads --cols-gap-sm too, so its column count and
+   this gap cannot drift. */
+.cols.cols--gap-sm {
+  gap: var(--cols-gap-sm);
+}
+
+.cols.cols--fill > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.field-grid {
+  display: grid;
+  row-gap: var(--space-sm);
+  column-gap: var(--space-lg);
+  align-items: start;
+}
+
+.field-grid--cols-1 {
+  grid-template-columns: minmax(6rem, 1fr) 2fr;
+}
+
+.field-grid--cols-2 {
+  grid-template-columns: minmax(6rem, 1fr) 2fr minmax(6rem, 1fr) 2fr;
+}
+
+.field-grid--cols-3 {
+  grid-template-columns: repeat(3, minmax(6rem, 1fr) 2fr);
+}
+
+.field-grid__label {
+  color: var(--text-muted);
+  min-width: 0;
+}
+
+.field-grid__value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.field-grid__value--mono {
+  font-family: var(--font-mono);
+}
+
+.field-grid__value--full {
+  grid-column: 2 / -1;
+}
+
+.field-grid__label--held {
+  display: grid;
+}
+
+.field-grid__label--held > * {
+  grid-area: 1 / 1;
+}
+
+.field-grid__label-space {
+  visibility: hidden;
+}
+
+.field-grid__label--stacked {
+  grid-column: 1 / -1;
+  line-height: var(--field-row-pitch);
+}
+
+.field-grid__value--stacked {
+  grid-column: 1 / -1;
+  font-size: var(--font-size-large);
+  line-height: calc(var(--field-row-pitch) - 4px);
+  white-space: pre-wrap;
+}
+
+.field-grid__divider {
+  grid-column: 1 / -1;
+  border: none;
+  border-top: 1px solid var(--lineColor);
+}
+
+.field-grid__section {
+  grid-column: 1 / -1;
+  margin-top: var(--space-md);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+@media (max-width: 640px) {
+
+  .field-grid--cols-2,
+  .field-grid--cols-3 {
+    grid-template-columns: minmax(6rem, 1fr) 2fr;
+  }
+
+  /* WHY: the empty cells that pad a sparse row only keep a wide grid aligned; one pair wide they would each
+       add an empty row. */
+  .field-grid__filler {
+    display: none;
+  }
+}
+
+.lock-indicator {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-muted);
+}
+
+.metric {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+
+.metric__label {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.metric__value {
+  font-weight: 600;
+  /* WHY: near-black, not blue: blue is reserved for clickable affordances; weight and size carry the
+     emphasis. */
+  color: var(--text-strong);
+  font-size: var(--font-size-md);
+}
+
+.metric--clickable {
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+}
+
+.metric--clickable:hover .metric__value {
+  color: var(--primary);
+}
+
+.metric--clickable:hover .metric__label {
+  color: var(--textColor);
+}
+
+/* WHY: a deliberate exception to "blue is for links" on .metric__value: in a toolbar the number must pop like
+   a dashboard stat. */
+.metric-inline {
+  font-weight: 600;
+}
+
+.metric-inline--md {
+  font-size: var(--font-size-md); 
+}
+
+.metric-inline--lg {
+  font-size: var(--font-size-3xl); line-height: 1; display: block; 
+}
+
+.metric-inline--dashboard {
+  font-size: var(--dashboard-value-size);
+  font-weight: var(--dashboard-value-weight);
+  line-height: 1;
+  display: block;
+}
+
+.metric-inline--accent {
+  color: var(--primary); 
+}
+
+.metric-inline--attention-on {
+  color: var(--primary); 
+}
+
+.metric-inline--muted {
+  color: var(--text-muted); 
+}
+
+.metric-inline--strong {
+  color: var(--text-strong); 
+}
+
+.metric-card--inline {
+  background: var(--surface-inset);
+  border-radius: var(--borderRadius);
+  padding: var(--space-md) var(--space-lg);
+  width: fit-content;
+}
+
+.metric-card--hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.metric-card__label {
+  font-size: var(--font-size);
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+.user-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-md) var(--space-xl);
+}
+
+.activity-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  padding: var(--space-lg) var(--space-xl);
+  background: var(--cardBg);
+  border: 1px solid var(--lineColor);
+  border-radius: var(--borderRadius);
+  cursor: pointer;
+  text-align: left;
+  flex: 1;
+  min-width: 160px;
+  font: inherit;
+  color: inherit;
+  transition: border-color var(--transition-base), box-shadow var(--transition-base);
+}
+
+.activity-metric:hover {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-1);
+}
+
+.activity-metric__value {
+  font-size: var(--font-size-3xl);
+  font-weight: 600;
+  color: var(--primary);
+  line-height: 1;
+}
+
+.activity-metric__label {
+  font-size: var(--font-size);
+  color: var(--text-muted);
+}
+
+.activity-metrics-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-height: var(--card-min-height);
+  padding: var(--card-padding);
+  background: var(--cardBg);
+  box-shadow: var(--shadow-2);
+  border-radius: var(--borderRadius);
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+.card-clickable {
+  cursor: pointer;
+  transition: box-shadow var(--transition-base), transform var(--transition-base);
+}
+
+.card-clickable:hover {
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-2px);
+}
+
+.card-clickable:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.card-line {
+  overflow-wrap: anywhere;
+}
+
+.card-line--strong {
+  font-weight: 600;
+}
+
+.card-chips {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding-top: var(--space-sm);
+}
+
+.card-chip {
+  font-size: var(--font-size-xs);
+  background: var(--surface-inset);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--borderRadius);
+  white-space: nowrap;
+}
+
+/* WHY: the panel-body has padding:0, so the labelled breakdown supplies its own. */
+.slideout-content {
+  padding: var(--space-lg);
+}
+
+.slideout-title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.success {
+  color: var(--success);
+}
+
+.page-title-breadcrumb {
+  font-weight: normal;
+  color: var(--text-muted);
+  margin-left: 0.5rem;
+}
+
+.is-size-1 {
+  font-size: 3rem;
+}
+
+.is-size-2 {
+  font-size: 2.5rem;
+}
+
+.is-size-3 {
+  font-size: 2rem;
+}
+
+.is-size-4 {
+  font-size: 1.5rem;
+}
+
+.is-size-5 {
+  font-size: 1.25rem;
+}
+
+.is-size-6 {
+  font-size: 1rem;
+}
+
+.is-size-7 {
+  font-size: 1rem;
+}
+
+.px-0 {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.px-1 {
+  padding-left: 0.25rem;
+  padding-right: 0.25rem;
+}
+
+.px-2 {
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+.px-3 {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+.px-4 {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+.px-5 {
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+.px-6 {
+  padding-left: 3rem;
+  padding-right: 3rem;
+}
+
+.py-0 {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.py-1 {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.py-2 {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.py-3 {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.py-4 {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.py-5 {
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+}
+
+.py-6 {
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+}
+
+.pb-0 {
+  padding-bottom: 0;
+}
+
+.pb-1 {
+  padding-bottom: 0.2rem;
+}
+
+.pb-2 {
+  padding-bottom: 0.5rem;
+}
+
+.pb-3 {
+  padding-bottom: 0.75rem;
+}
+
+.pb-4 {
+  padding-bottom: 1rem;
+}
+
+.pb-5 {
+  padding-bottom: 1.5rem;
+}
+
+.pb-6 {
+  padding-bottom: 3rem;
+}
+
+.mb-0 {
+  margin-bottom: 0;
+}
+
+.mb-1 {
+  margin-bottom: 0.2rem;
+}
+
+.mb-2 {
+  margin-bottom: 0.5rem;
+}
+
+.mb-3 {
+  margin-bottom: 0.75rem;
+}
+
+.mb-4 {
+  margin-bottom: 1rem;
+}
+
+.mb-5 {
+  margin-bottom: 1.5rem;
+}
+
+.mb-6 {
+  margin-bottom: 3rem;
+}
+
+.columns {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.columns.is-centered {
+  align-items: center;
+}
+
+.columns .column {
+  flex-grow: 1;
+}
+
+.columns .is-one-fourth {
+  flex-basis: 25%;
+  flex-grow: 0;
+}
+
+.columns .is-one-third {
+  flex-basis: 33.3%;
+  flex-grow: 0;
+}
+
+.columns .is-two-thirds {
+  flex-basis: 66.6%;
+  flex-grow: 0;
+}
+
+.columns .is-two-fifths {
+  flex-basis: 40%;
+  flex-grow: 0;
+}
+
+.columns .is-three-fifths {
+  flex-basis: 60%;
+  flex-grow: 0;
+}
+
+.columns .is-four-fifths {
+  flex-basis: 60%;
+  flex-grow: 0;
+}
+
+body:has(.slide-out-panel) {
+  --header-z-index: 0;
+}
+
+body:has(.read-only-banner) {
+  --readOnlyBannerHeight: 22px;
+}
+
+body:has(.harness-banner) {
+  --harnessBannerHeight: 22px;
+}
+
+.overflow-auto {
+  overflow: auto;
+}
+
+.status-text {
+  font-size: var(--font-size); 
+}
+
+/* WHY: a short status-text beside a mark in a table's inline status cell stays on one line so the row keeps
+   its height. */
+.data-table .flex--inline:not(.flex--wrap) .status-text {
+  white-space: nowrap; 
+}
+
+.tone-success {
+  color: var(--success); 
+}
+
+.tone-warning {
+  color: var(--warning); 
+}
+
+.tone-danger {
+  color: var(--danger); 
+}
+
+.tone-info {
+  color: var(--primary); 
+}
+
+.tone-muted {
+  color: var(--text-muted); 
+}
+
+.tone-default {
+  color: var(--textColor); 
+}
+
+.status-mark {
+  display: inline-flex;
+  align-items: flex-start;
+  /* WHY: top, not baseline: the flex box's baseline would be the mark's bottom edge, which grows a table row
+     by ~2px. */
+  vertical-align: top;
+  gap: var(--mark-gap);
+  color: var(--textColor);
+}
+
+.status-mark--settled {
+  color: var(--text-muted); 
+}
+
+.status-mark__shape {
+  width: var(--mark-size);
+  height: var(--mark-size);
+  flex: none;
+  display: block;
+  /* CONTRACT(Browser): 0.2em is the fallback for a browser without the lh unit. */
+  margin-top: 0.2em;
+  margin-top: calc((1lh - var(--mark-size)) / 2);
+}
+
+.status-mark__shape:only-child {
+  margin-top: 0; 
+}
+
+.status-mark__word {
+  min-width: 0; 
+}
+
+/* WHY: a status word stays on one line wherever it sits in a row (a table row must not grow). */
+.data-table .status-mark,
+.selector-trigger .status-mark,
+.selector-option .status-mark,
+.selector-sizer .status-mark,
+.view-toolbar__lead .status-mark,
+.segmented-control__option .status-mark,
+.checkbox-wrapper .status-mark {
+  white-space: nowrap;
+}
+
+.status-mark--draft .status-mark__shape {
+  color: var(--mark-draft); 
+}
+
+.status-mark--pending .status-mark__shape {
+  color: var(--mark-pending); 
+}
+
+.status-mark--changes .status-mark__shape {
+  color: var(--mark-changes); 
+}
+
+.status-mark--done .status-mark__shape {
+  color: var(--mark-done); 
+}
+
+.status-mark--off .status-mark__shape {
+  color: var(--mark-off); 
+}
+
+.status-mark--flag .status-mark__shape {
+  color: var(--mark-flag); 
+}
+
+.soft-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  max-width: 100%;
+  padding: 1px 9px;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  line-height: 1.5;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.soft-badge--kind {
+  background: var(--badge-kind-bg);      color: var(--badge-kind-text); 
+}
+
+.soft-badge--tag {
+  background: var(--badge-tag-bg);       color: var(--badge-tag-text); 
+}
+
+.soft-badge--waiting {
+  background: var(--badge-waiting-bg);   color: var(--badge-waiting-text); 
+}
+
+.soft-badge--done {
+  background: var(--badge-done-bg);      color: var(--badge-done-text); 
+}
+
+.soft-badge--attention {
+  background: var(--badge-attention-bg); color: var(--badge-attention-text); 
+}
+
+.soft-badge .status-mark,
+.soft-badge .status-mark__shape {
+  color: inherit;
+}
+
+/* WHY: the Stepper never stacks: a narrow window shrinks each step (flex: 1 1 0 + min-width: 0) and the title
+   wraps, so nothing is cut off. */
+.stepper {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  width: 100%;
+  gap: 0;
+  padding-block: var(--space-sm);
+}
+
+.stepper-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.stepper-item__track {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.stepper-item__line {
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--lineColorStrong);
+}
+
+.stepper-item__line--hidden {
+  visibility: hidden;
+}
+
+.stepper-item__line--done {
+  height: 3px;
+  background: var(--success);
+}
+
+.stepper-item__point {
+  flex: 0 0 auto;
+  display: flex;
+  margin: 0 var(--space-xs);
+}
+
+.stepper-item__text {
+  margin-top: var(--space-xs);
+  max-width: 100%;
+  text-align: center;
+}
+
+.stepper-item__text .status-text {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.stepper-item__sub {
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.stepper-item__nowrap {
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+
+  .stepper-item__sub {
+    font-size: var(--font-size-small);
+  }
+}
+
+/* WHY: the pinned strip may take at most a third of the height and scroll inside itself, so the page below
+   keeps its room. The header carries the gap above it, so the strip's own top padding goes. */
+.view-pinned:has(> .stepper) {
+  max-height: 30vh;
+  overflow-y: auto;
+  padding-top: 0;
+  padding-bottom: var(--space-sm);
+}
+
+.view-pinned:has(> .detail-layout) {
+  padding-top: 0;
+  padding-bottom: var(--space-sm);
+}
+
+.authorizer-dual-role {
+  font-size: var(--font-size-small);
+  color: var(--text-muted);
+}
+
+.approver-names {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-left: var(--space-lg);
+  margin: var(--space-xs) 0;
+}
+
+.approver-names.approver-names--flush {
+  padding-left: 0;
+  margin: 0;
+}
+
+.approver-names.approver-names--inline {
+  display: inline;
+}
+
+/* WHY: each name is one box, so the run wraps between names, never inside one. */
+.approver-names--inline > div {
+  display: inline-block;
+}
+
+.approver-names--inline > div:not(:last-child)::after {
+  content: ',';
+  margin-right: 0.35em;
+}
+
+.approver-names--inline > div:has(+ .approver-names__more)::after {
+  content: none;
+}
+
+/* WHY: one stacked layout at every width: every surface that draws a row is too narrow for the vendor to
+   share a line with the name and the date. Each row is a subgrid of the list, so the "when" lines up across
+   rows. */
+.approver-names.approver-names--rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-lg);
+  row-gap: var(--space-sm);
+  align-items: baseline;
+}
+
+.approver-names--rows .approver-names__more,
+.approver-names--rows > div:not(.approver-row) {
+  grid-column: 1 / -1;
+}
+
+.approver-row {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: baseline;
+}
+
+/* WHY: the FieldGrid value around it breaks anywhere; a name wraps between words only. */
+.approver-row__name {
+  grid-column: 1; grid-row: 1; overflow-wrap: break-word; 
+}
+
+.approver-row__when {
+  grid-column: 2; grid-row: 1; text-align: right; 
+}
+
+.approver-row__what {
+  grid-column: 1 / -1; grid-row: 2; 
+}
+
+.approver-row__none {
+  grid-column: 1 / -1; grid-row: 3; 
+}
+
+.approver-latest {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+
+  .field-grid__label:has(+ .field-grid__value .approver-names--rows),
+  .field-grid__value:has(.approver-names--rows) {
+    grid-column: 1 / -1;
+  }
+}
+
+.approver-when {
+  white-space: nowrap;
+}
+
+.approver-when__dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: var(--space-xs);
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.approver-when--recent .approver-when__dot {
+  background: var(--success); 
+}
+
+.approver-when--year .approver-when__dot {
+  background: var(--warning); 
+}
+
+.approver-when--never {
+  color: var(--text-muted); 
+}
+
+.approver-when__date {
+  margin-left: var(--space-sm);
+  color: var(--text-muted);
+}
+
+/* WHY: normal inline flow, not flex, so the space after the dot survives and the run can wrap after it. */
+.company-approvers {
+  display: block;
+}
+
+/* WHY: the stand-in keeps the box, so the Download and Remove icons of every row sit in the same column. */
+.row-action-slot--empty {
+  display: inline-flex;
+  visibility: hidden;
+}
+
+/* WHY: above a slideout and its backdrop, like the leave question */
+.toast {
+  position: fixed;
+  bottom: var(--space-xl);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--hover-container-z-index);
+  max-width: calc(100vw - 2 * var(--space-lg));
+  padding: var(--space-md) var(--space-lg);
+  background: var(--cardBg);
+  color: var(--textColor);
+  border: var(--line);
+  border-radius: var(--card-border-radius);
+  box-shadow: var(--shadow-2);
+}
+
+/* WHY: above every slideout and its backdrop, so it is seen and clickable wherever the person leaves from. */
+.leave-question {
+  position: fixed;
+  top: calc(var(--headerHeight) + var(--space-md));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--hover-container-z-index);
+  max-width: calc(100vw - 2 * var(--space-lg));
+  padding: var(--space-md) var(--space-lg);
+  background: var(--cardBg);
+  border: var(--line);
+  border-radius: var(--card-border-radius);
+  box-shadow: var(--shadow-2);
+}
+
+@media (max-width: 719px) {
+
+  .leave-question {
+    width: calc(100vw - 2 * var(--space-lg));
+  }
+
+  .leave-question .inline-confirm {
+    flex-wrap: wrap;
+  }
+
+  .leave-question .inline-confirm__prompt {
+    flex: 1 0 100%;
+    white-space: normal;
+  }
+}
+
+.person-decisions,
+.person-companies {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.person-decision {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  grid-template-areas:
+    'vendor  vendor  vendor'
+    'outcome company date';
+  column-gap: var(--space-md);
+  align-items: baseline;
+}
+
+.person-decision__outcome {
+  grid-area: outcome; 
+}
+
+.person-decision__vendor {
+  grid-area: vendor; overflow-wrap: anywhere; display: flex; flex-direction: column; 
+}
+
+.person-decision__company {
+  grid-area: company; 
+}
+
+.person-decision__date {
+  grid-area: date; color: var(--text-muted); 
+}
+
+@media (min-width: 720px) {
+
+  .person-decision {
+    grid-template-columns: 7.5rem 1fr 4rem 6.5rem;
+    grid-template-areas: 'outcome vendor company date';
+  }
+
+  .person-decision__date {
+    text-align: right; 
+  }
+}
+
+.person-company {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'name  count'
+    'others others';
+  column-gap: var(--space-md);
+  row-gap: var(--space-xs);
+  align-items: baseline;
+}
+
+.person-company__name {
+  grid-area: name; display: block; 
+}
+
+.person-company__name > :first-child {
+  margin-right: var(--space-sm); 
+}
+
+.person-company__count {
+  grid-area: count; color: var(--text-muted); text-align: right; 
+}
+
+.person-company__others {
+  grid-area: others; color: var(--text-muted); font-size: var(--font-size-small); 
+}
+
+.person-company__others .link {
+  font-size: inherit; 
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-grid-min), 1fr));
+  gap: var(--space-md);
+}
+
+.status-section {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.status-section-header {
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--lineColor);
+}
+
+.status-section-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: var(--space-md);
+}
+
+@media only screen and (max-width: 768px) {
+
+  .container {
+    max-width: 95%;
+    margin: 0 auto;
+  }
+
+  .container.is-full-width {
+    max-width: 100%;
+  }
+}
+
+@media print {
+
+  .no-print,
+  .no-print * {
+    display: none !important;
+  }
+}
+
+/* CONTRACT(Browser): the universal reset (`position: relative; margin: 0`) is an author style and beats the
+   UA dialog rules (`position: absolute/fixed; inset; margin: auto`), so a showModal() dialog would render
+   in-flow at the top-left. This type selector out-ranks the universal one, so re-declaring them here wins.
+   width/height fit-content are explicit: with height auto, absolute positioning would solve height against
+   top+bottom and give a max-height slab. */
+dialog {
+  position: fixed;
+  inset: 0;
+  margin: var(--dialog-offset-top) auto auto;
+  width: fit-content;
+  height: fit-content;
+  max-height: var(--dialog-max-height);
+  overflow: auto;
+  padding: 0;
+  border: none;
+  border-radius: var(--dialog-border-radius);
+  background: var(--dialog-bg);
+  box-shadow: var(--dialog-shadow);
+  color: var(--textColor);
+  font-family: var(--font-sans);
+  min-width: var(--dialog-min-width);
+  max-width: var(--dialog-max-width);
+  z-index: var(--modal-bg-z-index);
+}
+
+dialog::backdrop {
+  background: var(--dialog-backdrop);
+  z-index: calc(var(--modal-bg-z-index) - 1);
+}
+
+dialog .dialog-header {
+  padding: var(--dialog-header-padding);
+  border-bottom: 1px solid var(--dialog-border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+dialog .dialog-header h2,
+dialog .dialog-header h3 {
+  margin: 0;
+  color: var(--textColor);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+dialog .dialog-body {
+  padding: var(--dialog-body-padding);
+  flex: 1;
+}
+
+dialog .dialog-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 200px;
+}
+
+dialog .actions {
+  height: auto;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+}
+
+dialog .actions > * {
+  margin: 0;
+}
+
+dialog .text-emphasis {
+  color: var(--text-emphasis);
+  font-weight: 600;
+}
+
+dialog p {
+  margin: 0 0 1rem 0;
+  line-height: var(--line-height);
+  color: var(--textColor);
+}
+
+dialog p:last-child {
+  margin-bottom: 0;
+}
+
+dialog .dialog-close {
+  flex-shrink: 0;
+  width: var(--dialog-close-button-size);
+  height: var(--dialog-close-button-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--text-muted);
+  border-radius: var(--borderRadius);
+}
+
+dialog .dialog-close:hover {
+  background: var(--surface-subtle);
+  color: var(--textColor);
+}
+
+.palette-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--backdrop-light);
+  z-index: var(--modal-bg-z-index);
+  animation: palette-fade-in var(--transition-fade);
+}
+
+.palette {
+  position: fixed;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 640px;
+  max-width: 90vw;
+  background: var(--cardBg);
+  border-radius: var(--card-border-radius);
+  box-shadow: var(--dialog-shadow);
+  z-index: calc(var(--modal-bg-z-index) + 1);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  /* WHY: opacity only: the translateX(-50%) above must stay as it is, or the palette jumps */
+  animation: palette-fade-in var(--transition-fade);
+}
+
+@keyframes palette-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.palette-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--lineColor);
+}
+
+.palette-title {
+  font-size: var(--font-size);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.palette-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.palette-pin-hint {
+  font-size: var(--font-size-small);
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
+.palette-search-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-lg);
+  border-bottom: 1px solid var(--lineColor);
+}
+
+.palette-search-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+}
+
+/* WHY: compound so this mount override out-ranks a plain `.text-input-field` rule on specificity, not source
+   order. Chromeless because .palette-search-bar is the visual container; box-shadow:none removes the
+   input:focus ring, which otherwise paints round the autofocused input. Do not add padding-left: the icon gap
+   comes from .palette-search-bar's gap. */
+.text-input-field.palette-search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  font-size: var(--font-size);
+  color: var(--textColor);
+  padding: 0;
+}
+
+.text-input-field.palette-search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.palette-nav-breadcrumb {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.palette-nav-match {
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.palette-list {
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: var(--space-xs) 0;
+}
+
+.palette-list--no-scroll {
+  max-height: none;
+  overflow-y: visible;
+}
+
+.palette-divider {
+  height: 1px;
+  background: var(--lineColor);
+  margin: var(--space-xs) 0;
+}
+
+.palette-item {
+  all: unset;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  padding: var(--space-sm) var(--space-lg);
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color var(--transition-base);
+}
+
+.palette-item:hover {
+  background-color: var(--surface-hover);
+}
+
+.palette-item.selected,
+.palette-item.selected:hover {
+  background-color: var(--nav-selected-bg);
+}
+
+/* WHY: grey or blue text on --nav-selected-bg is under 4.5:1, so it takes the selected-row text colour. */
+.palette-item.selected :is(.palette-item-meta,
+.palette-nav-breadcrumb,
+.palette-nav-match),
+.palette-item.selected .palette-icon-btn:not(:hover,
+.palette-icon-btn--disabled) {
+  color: var(--textColor);
+}
+
+/* WHY: --primary on its tint is 4.45:1 over the hover wash and 3.33:1 over the selected blue. */
+.palette-item:is(:hover,
+.selected) .palette-item-tag-slot .chip {
+  color: var(--textColor);
+}
+
+/* WHY: sized for the longest type chip ("Vendor Company Link Request", ~178px at the 13px root), with the
+   chip clamped so a longer label clips in its own slot instead of overlapping the title. */
+.palette-item-tag-slot {
+  width: 15rem;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.palette-item-tag-slot .chip {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.palette-item-value {
+  flex: 1;
+  min-width: 0;
+  color: var(--textColor);
+  font-size: var(--font-size);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette-item-meta {
+  font-size: var(--font-size-small);
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  width: 64px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.palette-item-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+  width: 56px;
+  flex-shrink: 0;
+  opacity: 0.55;
+  transition: opacity var(--transition-base);
+}
+
+.palette-item:hover .palette-item-actions,
+.palette-item.selected .palette-item-actions {
+  opacity: 1;
+}
+
+.palette-icon-btn {
+  all: unset;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--borderRadius);
+  cursor: pointer;
+  color: var(--text-muted);
+  opacity: 0.6;
+  transition: opacity var(--transition-base), background-color var(--transition-base), color var(--transition-base);
+  flex-shrink: 0;
+}
+
+.palette-icon-btn:hover {
+  opacity: 1;
+  /* WHY: --cardBg, not the row's own wash: the pin and delete colours read on it (--danger is 4.39:1 on
+     --surface-hover) */
+  background-color: var(--cardBg);
+}
+
+.palette-icon-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+  opacity: 1;
+}
+
+.palette-icon-btn--pin:hover {
+  color: var(--primary);
+}
+
+.palette-icon-btn--unpin:hover {
+  color: var(--primary);
+}
+
+.palette-icon-btn--delete:hover {
+  color: var(--danger);
+}
+
+.palette-icon-btn--disabled {
+  cursor: not-allowed;
+  opacity: 0.25;
+}
+
+.palette-icon-btn--disabled:hover {
+  background-color: transparent;
+  color: var(--text-muted);
+  opacity: 0.25;
+}
+
+.palette-section-header {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: var(--space-sm) var(--space-lg) var(--space-xs);
+  font-weight: 600;
+}
+
+.palette-section-header--bordered {
+  border-top: 1px solid var(--lineColor);
+  margin-top: var(--space-xs);
+}
+
+.palette-kbd-hint {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-small);
+  color: var(--text-muted);
+  background: var(--surface-subtle);
+  padding: 2px 6px;
+  border-radius: var(--borderRadius);
+}
+
+.palette-empty {
+  padding: var(--space-2xl) var(--space-lg);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--font-size);
+}
+
+.palette-empty-hint {
+  font-size: var(--font-size-small);
+  color: var(--text-muted);
+  margin-top: var(--space-xs);
+}
+
+.clear-btn {
+  all: unset;
+  cursor: pointer;
+  font-size: var(--font-size-small);
+  color: var(--text-muted);
+  padding: 2px 8px;
+  border-radius: var(--borderRadius);
+  transition: background-color var(--transition-base), color var(--transition-base);
+}
+
+.clear-btn:hover {
+  background-color: var(--surface-subtle);
+  color: var(--danger);
+}
+
+/* WHY: compound selectors narrow width and padding without touching the shared .palette / .palette-list
+   rules; a bare .shortcuts-help-list would win only by source order. */
+.palette.shortcuts-help {
+  width: 420px;
+}
+
+.palette-list.shortcuts-help-list {
+  padding: var(--space-sm) 0;
+}
+
+.shortcuts-help-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-lg);
+}
+
+.shortcuts-help-label {
+  color: var(--textColor);
+  font-size: var(--font-size);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.spinner {
+  display: inline-block;
+  width: var(--spinner-size);
+  height: var(--spinner-size);
+  border: var(--spinner-border-width) solid var(--lineColor);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  vertical-align: middle;
+}
+
+.auth-viewport {
+  min-height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: clamp(3rem, 12vh, 9rem) var(--space-lg) var(--space-lg);
+}
+
+.shell-focal-point {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  padding-top: 18vh;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.shell-focal-detail {
+  max-width: 420px;
+}
+
+.shell-focal-actions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.signin-viewport {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.signin-card {
+  max-width: 540px;
+  width: 100%;
+  background-color: var(--cardBg);
+  border: 1px solid var(--lineColor);
+  border-radius: var(--card-border-radius);
+  padding: var(--space-2xl);
+  box-shadow: var(--shadow-1);
+}
+
+.signin-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-xl);
+  margin-bottom: var(--space-xl);
+}
+
+.signin-title {
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  margin: 0;
+  color: var(--textColor);
+  letter-spacing: -0.01em;
+}
+
+.signin-subtitle {
+  font-size: var(--font-size-small);
+  color: var(--text-muted);
+  margin: var(--space-xs) 0 0 0;
+  line-height: var(--line-height);
+}
+
+.env-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0.4rem var(--space-md);
+  border: 1px solid var(--lineColor);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-subtle);
+  font-size: var(--font-size-small);
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.env-indicator {
+  display: inline-block;
+  width: var(--space-sm);
+  height: var(--space-sm);
+  border-radius: 50%;
+  background-color: var(--env-dot);
+}
+
+.signin-alert {
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--borderRadius);
+  margin-bottom: var(--space-xl);
+  font-size: var(--font-size);
+  border: 1px solid;
+}
+
+.signin-alert.warning {
+  background-color: var(--danger-tint-bg);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.signin-alert.info {
+  background-color: var(--primary-tint-bg);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.alert-message {
+  margin: 0;
+}
+
+.signin-footer {
+  margin: var(--space-xl) 0 0 0;
+  font-size: var(--font-size-small);
+}
+
+.provider-choices {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+}
+
+.provider-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: var(--space-md) var(--space-lg);
+  background-color: var(--cardBg);
+  border: 1px solid var(--lineColor);
+  border-radius: 6px; 
+  font-size: var(--font-size);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition-base), box-shadow var(--transition-base), transform var(--transition-base);
+}
+
+.provider-choice:not(:disabled):hover {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-2);
+  transform: translateY(-2px);
+}
+
+.provider-choice:disabled {
+  opacity: 0.6;
+}
+
+.provider-choice.signing-in {
+  pointer-events: none;
+}
+
+.choice-label {
+  font-weight: 500;
+  color: var(--textColor);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.choice-action {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.choice-arrow {
+  width: var(--space-lg);
+  height: var(--space-lg);
+  flex-shrink: 0;
+}
+
+.callback-viewport {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.callback-processing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  color: var(--text-muted);
+}
+
+.callback-error {
+  text-align: center;
+}
+
+.callback-detail {
+  font-size: var(--font-size-small);
+  color: var(--text-muted);
+}
+
+.auth-form {
+  max-width: var(--auth-form-width);
+  background: var(--cardBg);
+  padding: 2.5rem 2rem;
+  border: var(--line);
+  box-shadow: var(--shadow-1);
+}
+
+.auth-form label {
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+.auth-form input {
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.auth-form button {
+  width: 100%;
+}
+
+.auth-title {
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin-bottom: 2rem;
+  color: var(--textColor);
+}
+
+.auth-subtitle {
+  color: var(--text-muted);
+  font-size: var(--font-size);
+  margin-bottom: 2rem;
+}
+
+.auth-footer {
+  font-size: var(--font-size-small);
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 2rem;
+}
+
+.auth-spacing-y {
+  margin-bottom: 2rem;
+}
+
+.label-bold {
+  font-weight: 500;
+}
+
+.card-title {
+  margin: 0 0 0.75rem 0;
+  font-size: 1.125rem;
+}
+
+.identity-card {
+  background: var(--card-bg-secondary);
+  border: 1px solid var(--lineColor);
+  border-radius: var(--borderRadius);
+  padding: var(--card-padding);
+}
+
+.surface-inset {
+  background-color: var(--surface-inset);
+  box-shadow: var(--shadow-0);
+}
+
+.drag-over {
+  outline: 2px dashed var(--primary); outline-offset: 2px; 
+}
+
+.dragging {
+  opacity: 0.4; cursor: grabbing; 
+}
+
+.reorder-dragging {
+  opacity: 0.4; cursor: grabbing; 
+}
+
+.reorder-insert-above {
+  box-shadow: 0 -2px 0 0 var(--primary); 
+}
+
+.reorder-insert-below {
+  box-shadow: 0 2px 0 0 var(--primary); 
+}
+
+.ss-message {
+  color: var(--text-muted);
+  padding: var(--space-lg) 0;
+}
+
+.ss-message--error {
+  color: var(--danger);
+}
+
+.last-checked {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  margin-left: var(--space-sm);
+}
+
+.refresh-indicator {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.refresh-indicator.spinning {
+  border: 2px solid var(--lineColor);
+  border-top-color: var(--primary);
+  animation: spin 1s linear infinite;
+}
+
+.tabs {
+  display: flex;
+  flex-direction: row;
+  justify-content: start;
+}
+
+.tabs.vertical {
+  flex-flow: column wrap;
+  width: 100%;
+}
+
+.tab {
+  flex-grow: 0;
+  text-align: center;
+  cursor: pointer;
+  color: var(--textColor);
+  border-radius: 0;
+  padding: 0.5rem 3rem;
+  background: var(--cardBg);
+}
+
+.tab-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.tab-content:not(.has-subtitle) {
+  justify-content: flex-start;
+}
+
+.tab-label {
+  flex: 1;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tab-content:not(.has-subtitle) .tab-label {
+  text-align: left;
+}
+
+.tab-subtitle {
+  flex-shrink: 0;
+  font-size: var(--font-size-small);
+  opacity: 0.7;
+  margin-left: 1rem;
+}
+
+.tab.active {
+  background-color: var(--fill-neutral);
+  color: var(--on-fill);
+}
+
+.tab.active .md-count {
+  color: var(--on-fill-muted);
+}
+
+/* WHY: a margin on the direct count, not a gap on .tab-content: a gap would double up with .tab-subtitle's
+   margin on tabs that use both. */
+.tab-content > .md-count {
+  margin-left: var(--space-sm);
+}
+
+.authorizer-tab-count {
+  color: var(--metric-color);
+  margin-left: var(--space-sm);
+}
+
+.tab.active .authorizer-tab-count {
+  color: var(--on-fill-muted);
+}
+
+.tab:not(.active):hover {
+  background: var(--surface-hover);
+}
+
+.tabs > * {
+  border: 1px solid var(--border-hover);
+}
+
+.tabs.horizontal > .tab:not(:last-child) {
+  border-right: none;
+}
+
+.tabs.horizontal.tabs--grouped > .tab.tab--group-start {
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+}
+
+.tabs.horizontal.tabs--grouped > .tab.tab--group-end {
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+  border-right: 1px solid var(--border-hover);
+}
+
+.tabs-container {
+  display: flex;
+  flex-direction: column;
+}
+
+.tabs-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-bottom: 0.5rem;
+}
+
+.tabs-head .menu-heading {
+  padding-inline: var(--space-sm);
+}
+
+.tabs-container.tabs-container--collapsed .tabs-head__title {
+  display: none;
+}
+
+.tabs-container.tabs-container--collapsed > .tabs {
+  display: none;
+}
+
+.tabs-container.tabs-container--collapsed {
+  width: var(--section-strip-width);
+  flex-shrink: 0;
+}
+
+.tabs-container--collapsible:not(.tabs-container--collapsed) {
+  flex-shrink: 0;
+}
+
+/* WHY: scoped to .app-header so a page's semantic <header> can never inherit fixed positioning. */
+header.app-header {
+  position: fixed;
+  z-index: var(--header-z-index);
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: var(--headerHeight);
+  background: var(--header-bg);
+  color: var(--header-text);
+  border-bottom: 1px solid var(--header-line);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+}
+
+/* WHY: the inset shadow paints the env stripe inside the header box; padding-top (border-box keeps
+   --headerHeight) pushes contents below it. The header search input is a fixed 30px because the global 38px
+   input would overflow the 36px content box. These env rules must stay above the `:has(.harness-switcher)`
+   search override: same specificity, it wins by file order. */
+header.app-header.staging,
+header.app-header.local {
+  padding-top: var(--env-stripe); 
+}
+
+header.app-header.staging {
+  box-shadow: inset 0 var(--env-stripe) 0 var(--env-staging); 
+}
+
+header.app-header.local {
+  box-shadow: inset 0 var(--env-stripe) 0 var(--env-local); 
+}
+
+header.app-header.staging .menu,
+header.app-header.local .menu {
+  height: 100%; 
+}
+
+header.app-header.staging .search-launcher.header-search,
+header.app-header.local .search-launcher.header-search {
+  top: calc(50% + var(--env-stripe) / 2); 
+}
+
+.nav-button {
+  background: transparent;
+  border: none;
+  color: var(--header-text);
+  cursor: pointer;
+  padding: 0.5rem;
+  margin-left: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--borderRadius);
+  transition: background-color var(--transition-base);
+}
+
+.nav-button:hover {
+  background-color: var(--header-hover-bg); 
+}
+
+.nav-button:focus {
+  outline: none; 
+}
+
+.nav-button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.menu {
+  height: var(--headerHeight);
+  display: flex;
+  align-items: center;
+}
+
+.app-mark {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: block;
+}
+
+/* WHY: Link.svelte uses only a caller-supplied class (never `.link` as well), so this owns the brand title's
+   full look. */
+.app-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  cursor: pointer;
+  color: var(--header-text);
+  font-size: var(--font-size-large);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* WHY: keyed on the compound `.search-launcher.header-search`: plain `.header-search` ties in specificity
+   with the later `.search-launcher { position: relative }`, which then wins, and `left: 50%` on a relatively
+   positioned box lands it right of centre. The class lands on the wrapper div, which must be placed so the
+   results panel anchors under it. */
+.search-launcher.header-search {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(28rem, 38vw);
+}
+
+.header-search .search-launcher__input {
+  height: 30px;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--header-field-border);
+  border-radius: var(--borderRadius);
+  background: var(--header-field-bg);
+  color: var(--textColor);
+  font: inherit;
+}
+
+.header-search .search-launcher__input::placeholder {
+  color: var(--text-quiet); 
+}
+
+.header-end {
+  margin-left: auto;
+  padding-right: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 1px solid var(--header-line);
+  flex: none;
+}
+
+.avatar-button {
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--on-fill);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: box-shadow var(--transition-base);
+}
+
+.avatar-button:hover {
+  box-shadow: 0 0 0 2px var(--header-line);
+}
+
+.avatar-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+/* WHY: border: none overrides the global `button` rule's primary border, which would draw a box on the
+   header. */
+.header-icon-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border: none;
+  border-radius: var(--borderRadius);
+  background: transparent;
+  color: var(--header-text-muted);
+  cursor: pointer;
+  transition: background-color var(--transition-base), color var(--transition-base);
+}
+
+.header-icon-btn:hover {
+  background-color: var(--header-hover-bg);
+  color: var(--header-text);
+}
+
+.header-icon-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.kbd-hint {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 1px 4px;
+  border: 1px solid var(--header-field-border);
+  border-radius: 3px;
+  opacity: 0.7;
+}
+
+/* WHY: `body:has(.read-only-banner)` bumps --readOnlyBannerHeight so `.view-wrap` shifts down with no JS
+   measuring. */
+.read-only-banner {
+  position: fixed;
+  /* WHY: one below the header: the header is its own stacking context, so a header popup (the harness
+     Selector list) paints over the banner only if the banner sits below the header's z-index. */
+  z-index: calc(var(--header-z-index) - 1);
+  top: var(--headerHeight);
+  left: 0;
+  width: 100vw;
+  height: var(--readOnlyBannerHeight);
+  line-height: var(--readOnlyBannerHeight);
+  background: var(--primary-tint-bg);
+  color: var(--primary);
+  font-size: var(--font-size-small);
+  text-align: center;
+  overflow: hidden;
+}
+
+.harness-banner {
+  position: fixed;
+  /* WHY: below the header so the header's open Selector list paints over it. */
+  z-index: calc(var(--header-z-index) - 1);
+  top: calc(var(--headerHeight) + var(--readOnlyBannerHeight));
+  left: 0;
+  width: 100vw;
+  height: var(--harnessBannerHeight);
+  line-height: var(--harnessBannerHeight);
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  gap: var(--space-md);
+  padding-inline: var(--space-md);
+  background: var(--primary-tint-bg);
+  color: var(--primary);
+  font-size: var(--font-size-small);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.harness-banner > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.harness-banner > button {
+  flex-shrink: 0; 
+}
+
+.harness-banner--unapplied,
+.harness-banner--notice {
+  background: var(--danger-tint-bg);
+  color: var(--danger);
+}
+
+.harness-switcher {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+  color: var(--header-text);
+  font-size: var(--font-size-small);
+}
+
+.harness-switcher .select-wrapper {
+  min-width: 14rem;
+}
+
+/* WHY: the trigger inherits the header's text colour onto its card fill; restore the normal text colour so
+   the value is readable. */
+.harness-switcher .selector-trigger {
+  color: var(--textColor);
+}
+
+.harness-switcher__link,
+.header-mail-link {
+  color: var(--header-text);
+  text-decoration: underline;
+}
+
+.header-mail-link {
+  flex-shrink: 0;
+  font-size: var(--font-size-small);
+  white-space: nowrap;
+}
+
+/* WHY: with the switcher present the absolutely centred search collides with it, so the search goes back into
+   the flex flow and shrinks (min-width:0). It stays position: relative so .search-dropdown anchors to this
+   box. Compound/:has selector so it beats `.search-launcher.header-search` regardless of source order. */
+header.app-header:has(.harness-switcher) .search-launcher.header-search {
+  position: relative;
+  left: auto;
+  top: auto;
+  transform: none;
+  flex: 1 1 8rem;
+  width: auto;
+  min-width: 0;
+  max-width: 28rem;
+}
+
+@media (max-width: 1280px) {
+
+  .harness-switcher__label,
+  .harness-switcher__link,
+  .header-mail-link {
+    display: none; 
+  }
+}
+
+@media (max-width: 786px) {
+
+  .harness-switcher .select-wrapper.selector-auto-width {
+    width: 9rem;
+    min-width: 0;
+  }
+
+  /* WHY: the popup is pinned to the trigger width by default; sizing it to the widest persona name keeps
+       options from ellipsising. */
+  .harness-switcher .selector-list {
+    right: auto;
+    min-width: 100%;
+    width: max-content;
+  }
+}
+
+@media (max-width: 480px) {
+
+  .harness-switcher {
+    display: none; 
+  }
+}
+
+@media (max-width: 786px) {
+
+  .kbd-hint {
+    display: none; 
+  }
+
+  header.app-header {
+    gap: 0.5rem; 
+  }
+
+  /* WHY: compound selector: plain `.header-search` ties with the later `.search-launcher { display: block }`,
+       and a media query adds no specificity, so the header search stayed visible at narrow widths. */
+  .search-launcher.header-search {
+    display: none; 
+  }
+}
+
+/* WHY: the panel is mounted only while open and slid by a transform transition, so it docks at its resting
+   edge here: no off-screen parking, no CSS transition. */
+.slide-out-panel {
+  position: fixed;
+  left: 0;
+  top: 0;
+  /* WHY: a custom property, not an inline width, lets the phone rule below override it without !important. */
+  width: var(--slideout-width, 200px);
+  max-width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: var(--slide-out-z-index);
+  background: var(--cardBg);
+}
+
+.slide-out-panel.right {
+  right: 0;
+  left: unset;
+}
+
+@media (max-width: 719px) {
+
+  .slide-out-panel.right {
+    width: 100vw;
+  }
+}
+
+/* WHY: `body:has(.slide-out-panel)` drops --header-z-index to 0, so the panel and backdrop sit over the
+   header */
+.background {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  background: var(--backdrop-slideout);
+  z-index: var(--modal-bg-z-index);
+}
+
+.panel-structured {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100%;
+}
+
+.panel-header {
+  min-height: var(--headerHeight);
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+  border-bottom: var(--line);
+  background: var(--cardBg);
+}
+
+.panel-body {
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0;
+}
+
+.panel-footer {
+  padding: 0;
+  border-top: var(--line);
+}
+
+/* WHY: scoped under .command-panel so these never override SlideoutPanel's .panel-header / .panel-body /
+   .panel-footer rules. */
+.command-panel {
+  height: 100%;
+  background: var(--cardBg);
+  display: grid;
+  /* WHY: an auto column grows to a nowrap subtitle's full length, pushing the footer's buttons and the
+     close button past the panel's edge; minmax(0, 1fr) holds it to the panel so the subtitle truncates. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto auto;
+  grid-template-areas:
+    'header'
+    'header-content'
+    'body'
+    'error'
+    'footer';
+}
+
+/* WHY: every side panel's header is one line, title then subtitle then actions, so the body starts high. */
+.command-panel__header {
+  grid-area: header;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 3rem;
+  padding: var(--space-xs) var(--form-panel-padding-x);
+  border-bottom: var(--line);
+  position: relative;
+}
+
+.command-panel__title-section {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding-right: var(--space-2xl);
+}
+
+.command-panel__header-actions {
+  display: flex;
+  align-items: center;
+  padding-right: var(--space-2xl);
+}
+
+.command-panel__header h2 {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.command-panel__subtitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+  font-size: var(--font-size);
+}
+
+.command-panel__close-button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: var(--space-lg);
+  background: none;
+  border: none;
+  font-size: var(--font-size-xl);
+  cursor: pointer;
+  color: var(--text-muted);
+  padding: 0;
+  width: var(--dialog-close-button-size);
+  height: var(--dialog-close-button-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--borderRadius);
+  flex-shrink: 0;
+}
+
+.command-panel__close-button:hover {
+  background-color: var(--surface-subtle);
+  color: var(--textColor);
+}
+
+/* WHY: compounded with `button` so it beats the base button and button.small rules on specificity. */
+button.command-panel__header-button {
+  width: var(--dialog-close-button-size);
+  height: var(--dialog-close-button-size);
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  border-radius: var(--borderRadius);
+}
+
+button.command-panel__header-button:hover:not(:disabled) {
+  background-color: var(--surface-subtle);
+  color: var(--textColor);
+}
+
+.command-panel__header-content {
+  grid-area: header-content;
+  padding: var(--space-md) var(--form-panel-padding-x);
+  border-bottom: var(--line);
+}
+
+.command-panel__body {
+  grid-area: body;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--space-xl) var(--form-panel-padding-x);
+}
+
+/* WHY: no top padding, so the sticky <thead> pins flush with a plain top:0 and rows never show above it (as
+   in .view-scroll). */
+.command-panel__body--table {
+  padding-top: 0;
+}
+
+.command-panel__body--table > :first-child:not(.data-table) {
+  margin-top: var(--space-xl);
+}
+
+.command-panel__error {
+  grid-area: error;
+  color: var(--danger);
+  padding: var(--space-sm) var(--form-panel-padding-x);
+}
+
+.command-panel__footer {
+  grid-area: footer;
+  border-top: var(--line);
+  padding: var(--space-lg) var(--form-panel-padding-x);
+  /* WHY: clear of a phone's home indicator and browser toolbar */
+  padding-bottom: calc(var(--space-lg) + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.command-panel__footer-actions {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.manage-access-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md) 0;
+}
+
+.manage-access-body__message {
+  color: var(--textColor);
+  font-size: var(--font-size);
+  margin: 0;
+}
+
+.manage-access-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+  padding-top: var(--space-lg);
+  border-top: var(--line);
+}
+
+.manage-access-section__title {
+  margin: 0;
+  font-size: var(--font-size);
+  font-weight: 600;
+}
+
+/* WHY: a bounded, non-scrolling flex column with .view-scroll as the single flex:1 / min-height:0 scroll
+   region: that height link is what lets a table <thead> stay put while <tbody> scrolls. */
+.view-wrap {
+  position: relative;
+  top: calc(var(--headerHeight) + var(--readOnlyBannerHeight) + var(--harnessBannerHeight));
+  width: 100vw;
+  height: calc(100vh - var(--headerHeight) - var(--readOnlyBannerHeight) - var(--harnessBannerHeight));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* WHY: .view-container is the single flex child of .view-wrap and must itself be the flex column (flex:1;
+   min-height:0), so the inner .view-scroll keeps its scroll chain and the sticky <thead>. It owns the
+   horizontal gutter so page regions cannot misalign. */
+.view-container {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-inline: var(--view-gutter);
+}
+
+.view-container.is-full-width {
+  padding-inline: 0;
+}
+
+.view-container.is-full-height {
+  height: 100%;
+}
+
+.view-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  /* WHY: no top padding: a sticky <thead> pins flush with a plain `top:0`; top padding forces a fragile
+     negative sticky top and lets rows peek above it. */
+  padding-bottom: var(--space-3xl);
+}
+
+@media print {
+
+  .view-wrap {
+    position: static;
+    top: 0;
+    height: auto;
+    overflow: visible;
+    display: block;
+  }
+
+  .view-scroll {
+    overflow: visible;
+  }
+}
+
+.menu-contents {
+  padding-bottom: 5rem; 
+}
+
+.nav-filter {
+  display: block;
+  width: calc(100% - 2 * var(--space-xl));
+  margin: var(--space-lg) var(--space-xl) var(--space-sm);
+}
+
+.nav-filter .text-input-field {
+  padding: 0.4rem 0.6rem;
+  border-color: var(--lineColor);
+}
+
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  padding-inline: var(--space-sm);
+  padding-bottom: var(--space-md);
+}
+
+.nav-match {
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.nav-empty {
+  padding: 0.6rem var(--space-xl);
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.panel-title {
+  font-weight: 600;
+  color: var(--textColor);
+}
+
+.profile-body {
+  padding: var(--space-lg);
+}
+
+.profile-build {
+  margin-top: var(--profile-build-margin-top);
+  padding-top: var(--space-lg);
+  border-top: var(--line);
+  font-size: var(--font-size-small);
+  color: var(--text-muted);
+}
+
+.profile-avatar-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm) 0 var(--space-lg);
+  border-bottom: var(--line);
+}
+
+.profile-avatar {
+  width: var(--profile-avatar-size);
+  height: var(--profile-avatar-size);
+  border-radius: 50%;
+  background-color: var(--primary);
+  color: var(--on-fill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+}
+
+.profile-avatar.anon {
+  background-color: var(--fill-quiet);
+}
+
+.profile-user-name {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--textColor);
+  text-align: center;
+}
+
+.profile-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--profile-fields-gap);
+  padding-top: var(--space-lg);
+}
+
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--profile-field-gap);
+}
+
+.profile-label {
+  font-weight: 600;
+  font-size: var(--font-size-small);
+  color: var(--text-muted);
+}
+
+.profile-value {
+  font-size: var(--font-size);
+  color: var(--textColor);
+  word-break: break-word;
+}
+
+.profile-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-lg);
+  text-align: center;
+  padding-top: var(--space-sm);
+}
+
+.profile-empty-text {
+  font-size: var(--font-size);
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.profile-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+}
+
+.data-table {
+  border-collapse: separate;   /* CONTRACT(Browser): a sticky <thead> needs `separate` */
+  border-spacing: 0;
+  width: 100%;
+  /* WHY: the table is its own stacking context: the header (3), fixed first column (2) and corner (4) stack
+     inside it, never against the page. Without it the header painted over a sticky form footer
+     (.vr-form-actions, z-index 1) and took its clicks. */
+  isolation: isolate;
+}
+
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: var(--space-xs) var(--table-cell-pad-x);
+  border-bottom: 1px solid var(--line-faint);
+  /* WHY: the height is the whole cell, border included, so a row is --row-table tall however its padding adds
+     up. */
+  box-sizing: border-box;
+}
+
+/* WHY: 1.2 x the font size; IBM Plex's own "normal" line is 1.3 and would make every row 2-3px taller. */
+.data-table td {
+  line-height: 1.2;
+  height: var(--row-table);
+  /* WHY: Autoline's habit: a row is always one line, so every fifth-row rule lands where the eye counts. */
+  white-space: nowrap;
+}
+
+/* WHY: a long value is cut, and its title (DataTableCell) shows it whole on hover. */
+.data-table td.dt-clip {
+  max-width: var(--dt-clip-width);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.data-table th {
+  font-weight: 600;
+  height: var(--row-head);
+  /* WHY: muted via color, not opacity: a translucent th lets scrolled rows bleed through the sticky header. */
+  color: var(--text-muted);
+}
+
+/* WHY: opaque background and an inset shadow keep the divider, since border-collapse is off and a row border
+   will not paint under a sticky th. z-index 3 puts the header above the fixed first column's body cells (2). */
+.data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--background);
+  box-shadow: inset 0 -1px 0 var(--line-faint);
+}
+
+/* WHY: --row-group is the group row's exact height, which lands the column row's `top` flush against it. */
+.data-table .dt-group-row th {
+  height: var(--row-group);
+  padding-block: 0;
+  border-bottom: 0;
+  box-shadow: none;
+  white-space: nowrap;
+  font-size: var(--font-size-xs);
+  color: var(--text-strong);
+}
+
+.data-table.dt-has-groups thead tr:not(.dt-group-row) th {
+  top: var(--row-group);
+}
+
+/* WHY: the sort indicator reserves its width on every column, so labels do not shift on sort. */
+.data-table .dt-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: inherit;
+  color: inherit;
+  cursor: pointer;
+  /* WHY: as tall as a plain header's text line, so a header that cannot sort sits level with the rest. */
+  min-height: calc(var(--line-height) * 1em);
+}
+
+.data-table .dt-sort:hover {
+  color: var(--textColor);
+}
+
+/* WHY: the global `button` is nowrap, which would force the column as wide as its header; the label wraps so
+   the column sizes to its values. */
+.data-table .dt-head-wrap .dt-sort {
+  white-space: normal;
+  text-align: left;
+  max-width: 12em;
+}
+
+.data-table .dt-sort-ind {
+  display: inline-block;
+  min-width: 0.8em;
+  font-size: 0.75em;
+  color: currentColor;
+}
+
+/* WHY: applied to both th and td so the floor holds whichever cell the auto table layout measures. */
+.data-table .dt-min-w-10ch {
+  min-width: 10ch; 
+}
+
+.data-table .dt-min-w-14ch {
+  min-width: 14ch; 
+}
+
+.data-table .dt-min-w-18ch {
+  min-width: 18ch; 
+}
+
+.data-table .dt-min-w-24ch {
+  min-width: 24ch; 
+}
+
+.data-table .dt-cell-suffix {
+  margin-left: var(--space-xs);
+  font-size: var(--font-size-small);
+  color: var(--text-muted);
+}
+
+.data-table .dt-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.data-table .dt-state {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 1.5rem var(--table-cell-pad-x);
+}
+
+/* WHY: height:auto so the padding, not button.small's fixed 30px floor, sets the rendered height (~22px) of
+   table-inline buttons. */
+.data-table .dt-actions {
+  white-space: nowrap;
+  /* WHY: no vertical padding: the buttons set the height, and a row with one stays --row-table tall. */
+  padding-block: 0;
+  /* WHY: holds the width of one icon button while an inline confirm floats over it. */
+  position: relative;
+  min-width: 3rem;
+}
+
+/* WHY: an armed one-line confirm is wider than the icon it replaces, so it floats over the row's cells on the
+   row's own surface: arming never widens the table or changes the row height. */
+.data-table .dt-actions .inline-confirm:not(.inline-confirm--stacked) {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  /* WHY: level with the pinned body cells (2), so it clears them by coming later in the row; under the header
+     (3). */
+  z-index: 2;
+  padding-inline: var(--space-xs);
+  background: var(--dt-row-bg);
+  box-shadow: var(--shadow-1);
+}
+
+.data-table td:has(> .file-line) {
+  padding-block: 0;
+}
+
+.data-table .dt-actions button,
+.data-table .file-line__actions button {
+  height: auto;
+  padding-block: var(--space-xs);
+  line-height: 1.2;
+}
+
+/* WHY: the rules above and the .view-toolbar size rules would otherwise restore an icon button's padding and
+   height on specificity. */
+.data-table .dt-actions button.icon-only,
+.data-table .file-line__actions button.icon-only {
+  height: auto;
+  padding: var(--space-xs);
+}
+
+.data-table .dt-detail-row > td {
+  white-space: normal;
+  background: var(--background);
+  padding: var(--space-md) var(--table-cell-pad-x);
+}
+
+/* WHY: a row's look is two variables on its <tr> (--dt-row-bg, --dt-row-tint) because a sticky fixed-column
+   cell must be opaque yet match its row's state: it paints the same pair on its own cell. A new row state
+   sets these two and every cell follows. */
+.data-table tbody tr {
+  --dt-row-bg: var(--cardBg);
+  --dt-row-tint: transparent;
+  background: linear-gradient(var(--dt-row-tint), var(--dt-row-tint)), var(--dt-row-bg);
+}
+
+/* WHY: strong enough to follow a row across a wide table */
+.data-table tbody tr:hover {
+  --dt-row-bg: var(--surface-highlight);
+}
+
+/* WHY: `of :not(.dt-detail-row)` so an expanded detail row does not shift the every-fifth-row count. */
+.data-table tbody tr:nth-child(5n of :not(.dt-detail-row)) > td {
+  border-bottom-color: var(--lineColorStrong);
+}
+
+.data-table tbody tr.dt-row--finished > td {
+  color: var(--text-muted);
+}
+
+.data-table tbody tr.dt-row--changed {
+  --dt-row-tint: var(--primary-tint-bg);
+}
+
+.data-table tbody tr.dt-row--changed > td {
+  font-weight: 500;
+}
+
+/* WHY: on a phone a third column would sit off-screen, so the comparison becomes one block per field. */
+.comparison-stack {
+  display: none;
+}
+
+@media (max-width: 719px) {
+
+  .comparison-table {
+    display: none;
+  }
+
+  .comparison-stack {
+    display: block;
+  }
+}
+
+.comparison-block {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: var(--line);
+}
+
+.comparison-block--changed {
+  background: var(--primary-tint-bg);
+  font-weight: 500;
+}
+
+.comparison-block__field {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+  font-weight: 400;
+}
+
+.comparison-block__line {
+  display: flex;
+  gap: var(--space-sm);
+  overflow-wrap: anywhere;
+}
+
+.comparison-block__tag {
+  flex: 0 0 4.5rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.is-checking {
+  opacity: var(--opacity-waiting);
+  transition: opacity var(--transition-base);
+}
+
+.held {
+  display: contents;
+}
+
+.is-held {
+  visibility: hidden;
+}
+
+.data-table.dt-waiting tbody {
+  opacity: var(--opacity-waiting);
+  transition: opacity var(--transition-base);
+}
+
+/* WHY: a fixed body cell sticks at z-index 2, under the header (3) and its corner (4), and is opaque on every
+   row state. Its right edge is a border, not a shadow, so a row highlight's shadow cannot collide with it,
+   and it is paid out of the right padding so the content width is unchanged (a border taking content width
+   wrapped a name one line more). */
+.data-table td.dt-fixed,
+.data-table th.dt-fixed {
+  position: sticky;
+  left: 0;
+  border-right: 1px solid var(--lineColorStrong);
+  padding-right: calc(var(--table-cell-pad-x) - 1px);
+}
+
+.data-table td.dt-fixed {
+  z-index: 2;
+  background: linear-gradient(var(--dt-row-tint), var(--dt-row-tint)), var(--dt-row-bg);
+}
+
+.data-table thead th.dt-fixed {
+  z-index: 4;
+}
+
+.data-table th.dt-fixed:not(.dt-identifier):not(.dt-open),
+.data-table td.dt-fixed:not(.dt-identifier):not(.dt-open) {
+  max-width: var(--dt-fixed-max-width);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.data-table th.dt-fixed.dt-open,
+.data-table td.dt-fixed.dt-open {
+  width: var(--dt-open-width);
+  min-width: var(--dt-open-width);
+  max-width: var(--dt-open-width);
+  /* WHY: border-box: the width leaves about 3.9rem for the bold "Open" and the 1lh icon. A wider cell would
+     let the auto layout grow the column past the offset the next one sticks at. */
+  padding-inline: 0.25rem;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.data-table th.dt-fixed-after-open,
+.data-table td.dt-fixed-after-open {
+  left: var(--dt-open-width);
+}
+
+.data-table .dt-group-start {
+  border-left: 1px solid var(--lineColorStrong);
+  /* WHY: paid for out of the left padding, so the rule takes none of the cell's content width. */
+  padding-left: calc(var(--table-cell-pad-x) - 1px);
+}
+
+/* WHY: a hovered row takes the highlight over the band, so the row can still be followed across. */
+.data-table th.dt-band-money,
+.data-table td.dt-band-money {
+  background: var(--surface-money);
+}
+
+.data-table tbody tr:hover > td.dt-band-money {
+  background: var(--surface-highlight);
+}
+
+.data-table td.dt-identifier {
+  font-family: var(--font-mono);
+  font-size: calc(var(--font-size) - 0.5px);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--text-strong);
+  white-space: nowrap;
+}
+
+/* WHY: a caption above a bare DataTable inside .view-scroll would scroll away, since the sticky <thead> pins
+   to .view-scroll's top. .dt-caption-group re-establishes a flex column, .dt-caption is flex:none, and
+   .dt-scroll becomes the flex:1 / min-height:0 / overflow:auto boundary the <thead> pins against. */
+.dt-caption-group {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dt-caption-group .dt-caption {
+  flex: none;
+  margin-bottom: var(--space-sm);
+}
+
+/* WHY: a list page's caption (DataTable caption with pageBody) sits between its bar and its rows. */
+.view-pinned > .dt-caption {
+  margin: 0;
+}
+
+.dt-caption-group .dt-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* CONTRACT(Browser): inside an auto-height block (a Panel) `height:100%` resolves to auto (CSS 2.1 §10.5), so
+   .dt-scroll's flex:1 has nothing to fill, no scrollport forms and the sticky <thead> loses its pin. These
+   modifiers cap .dt-scroll at a fixed --scroll-region-* length instead; declared after the base rule so they
+   win the equal-specificity tie. */
+.dt-caption-group--sm,
+.dt-caption-group--md,
+.dt-caption-group--lg {
+  height: auto;
+}
+
+.dt-caption-group--sm .dt-scroll {
+  flex: none;
+  max-height: var(--scroll-region-sm);
+}
+
+.dt-caption-group--md .dt-scroll {
+  flex: none;
+  max-height: var(--scroll-region-md);
+}
+
+.dt-caption-group--lg .dt-scroll {
+  flex: none;
+  max-height: var(--scroll-region-lg);
+}
+
+.dt-row-clickable {
+  cursor: pointer;
+}
+
+/* WHY: the column popover is not inside the header cell: DataTableColumnMenu renders it beside the table as a
+   fixed box placed by floatingPosition, so the fixed column's sticky cells cannot paint over it and a
+   scrolling .dt-scroll cannot clip it. */
+.data-table .column-toggle-th {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.data-table .column-toggle-td {
+  width: 1%;
+}
+
+/* WHY: a row's tick (DataTable `selection`) is a narrow first column; a ticked row keeps the
+   highlight colour so the rows a selection bar acts on can be followed. */
+.data-table .dt-tick,
+.data-table .dt-tick-head {
+  width: 1%;
+  padding-right: 0;
+}
+
+.data-table tr.dt-row--ticked > td {
+  background: var(--surface-highlight);
+}
+
+.column-toggle-btn {
+  position: relative;
+  border: none;
+  background: none;
+  padding: 0 var(--space-xs);
+  height: auto;
+  font-size: var(--font-size);
+  line-height: 1;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.column-toggle-btn:hover {
+  color: var(--textColor);
+}
+
+.column-toggle-badge {
+  position: absolute;
+  top: -0.4em;
+  right: -0.4em;
+  min-width: 1.2em;
+  padding: 0 0.2em;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-fill);
+  font-size: 0.65em;
+  line-height: 1.2em;
+  text-align: center;
+}
+
+.column-toggle-popover {
+  /* WHY: fixed, placed by use:floatingPosition (src/lib/util/floatingPosition.ts): an absolutely positioned
+     card is clipped by .dt-scroll and by the page scroller. */
+  position: fixed;
+  overflow-y: auto;
+  z-index: var(--hover-container-z-index);
+  background: var(--cardBg);
+  border: var(--line);
+  border-radius: var(--borderRadius);
+  box-shadow: var(--shadow-2);
+  padding: 0.5rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  white-space: nowrap;
+  text-align: left;
+  font-weight: 400;
+  font-size: var(--font-size-small);
+  color: var(--textColor);
+  cursor: default;
+  /* WHY: hidden until floatingPosition has placed it, so it never flashes at (0, 0). */
+  opacity: 0;
+}
+
+.column-toggle-popover--positioned {
+  opacity: 1;
+}
+
+.column-toggle-reveal {
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line-faint);
+  color: var(--text-muted);
+}
+
+.column-toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.column-toggle-pinned {
+  color: var(--text-muted);
+}
+
+.empty-state {
+  color: var(--text-muted);
+  text-align: center;
+  padding: 1.5rem 1rem;
+}
+
+.alert {
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--borderRadius);
+}
+
+.alert.error {
+  color: var(--danger);
+  background: var(--danger-tint-bg);
+}
+
+.detail-header {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-lg);
+  padding-block: var(--space-md) var(--space-sm);
+  background: var(--background);
+}
+
+.detail-header__lead {
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+
+.detail-header__kind {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0 0 var(--space-xs);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.detail-header__kind svg {
+  flex: none;
+}
+
+.detail-header__kind span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.detail-header__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs) var(--space-md);
+}
+
+.detail-header__title {
+  margin: 0;
+  font-size: var(--detail-title-size);
+  font-weight: 600;
+  line-height: var(--detail-title-line);
+  overflow-wrap: anywhere;
+}
+
+.detail-header__subtitle {
+  margin: 0;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.detail-header__subtitle.detail-header__subtitle--ink {
+  color: var(--textColor);
+}
+
+/* WHY: the header never scrolls, so a long line stops at three lines (two on a phone) and a More / Less
+   button opens the rest. */
+.detail-header__description {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--detail-desc-size);
+  font-weight: 400;
+  line-height: var(--detail-desc-line);
+  color: var(--textColor);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+@media (max-width: 720px) {
+
+  .detail-header__description {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+}
+
+/* WHY: after the media rule, so it wins at both widths. */
+.detail-header__description.detail-header__description--open {
+  display: block;
+  overflow: visible;
+}
+
+/* WHY: on a phone the groups are display:contents, so the buttons are flex items of the row, as
+   ToolbarActions expects. */
+.detail-header__actions {
+  margin-left: auto;
+  min-width: 0;
+}
+
+.detail-header .toolbar-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-sm) var(--space-xl);
+}
+
+.detail-header__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
+.detail-header__group:not(:has(> *)) {
+  display: none;
+}
+
+/* WHY: why a button is off (ActionReasons) wraps, so a narrow screen shows the whole sentence; under a
+   header's buttons it follows their edge (right), in a panel it reads from the left. */
+.action-reasons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+  font-size: var(--font-size-small);
+}
+
+.action-reasons__line {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.detail-header__actions .action-reasons {
+  max-width: 32rem;
+  margin: var(--space-xs) 0 0 auto;
+  text-align: right;
+}
+
+.detail-layout,
+.detail-layout__main,
+.detail-layout__evidence {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+/* WHY: a narrow evidence column spends its width on the table, not on the island's padding. */
+.detail-layout__evidence .panel .dt-caption-group,
+.detail-layout__evidence .panel .master-data-history__list--island {
+  margin-inline: calc(-1 * var(--island-padding-x));
+}
+
+/* WHY: the island's bottom padding is taken back and the last row's rule dropped, so the island ends on its
+   own single edge; the corners follow the island's. */
+.detail-layout__evidence .panel > .dt-caption-group:last-child,
+.detail-layout__evidence .panel > .master-data-history__list--island:last-child {
+  margin-bottom: calc(-1 * var(--island-padding-y));
+  border-radius: 0 0 calc(var(--card-border-radius) - 1px) calc(var(--card-border-radius) - 1px);
+}
+
+.detail-layout__evidence .panel > .dt-caption-group:last-child {
+  overflow: clip;
+}
+
+.detail-layout__evidence .panel > .dt-caption-group:last-child tbody tr:last-child > td,
+.detail-layout__evidence .panel > .master-data-history__list--island:last-child tbody tr:last-child > td {
+  border-bottom: none;
+}
+
+/* WHY: little cell padding, so every column fits without sideways scrolling. */
+.detail-layout__evidence .panel .data-table th,
+.detail-layout__evidence .panel .data-table td {
+  padding-inline: var(--space-sm);
+}
+
+.detail-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-2xl);
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+
+  .detail-split {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-md);
+  }
+}
+
+@media (min-width: 1100px) {
+
+  .detail-layout:not(.detail-layout--solo) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(20rem, 34%, 30rem);
+    align-items: start;
+  }
+
+  .detail-layout--evidence-wide:not(.detail-layout--solo) {
+    grid-template-columns: minmax(0, 1fr) clamp(26rem, 42%, 34rem);
+  }
+}
+
+.view-toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-block: 0.75rem;
+  background: var(--background);
+  border-bottom: var(--line);
+}
+
+.view-toolbar__lead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.view-toolbar__lead h1 {
+  font-size: 1.25rem;
+  margin: 0;
+}
+
+.view-toolbar__controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.view-toolbar__trailing {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.view-toolbar__trailing .switch-label {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.view-toolbar__sep {
+  align-self: stretch;
+  width: 1px;
+  margin: 0.2rem 0;
+  background: var(--lineColor);
+}
+
+/* WHY: the wrapper groups are display:contents, so the buttons are flex items of .toolbar-actions. The phone
+   query is the same 719px as the slideout full-screen breakpoint. */
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.toolbar-actions__buttons,
+.toolbar-actions__related,
+.toolbar-actions__back {
+  display: contents;
+}
+
+.toolbar-actions__more {
+  display: none;
+}
+
+.toolbar-actions__hint {
+  font-size: var(--font-size-small);
+  color: var(--text-muted);
+}
+
+@media (max-width: 719px) {
+
+  .view-toolbar__trailing:has(.toolbar-actions),
+  .detail-header__actions:has(.toolbar-actions) {
+    flex: 1 1 100%;
+    min-width: 0;
+    margin-left: 0;
+  }
+
+  .toolbar-actions {
+    flex: 1;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: var(--space-sm);
+  }
+
+  .toolbar-actions__back {
+    display: block;
+    order: -1;
+    flex-basis: 100%;
+  }
+
+  .toolbar-actions__buttons {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--space-lg);
+  }
+
+  .toolbar-actions__buttons:has(> button.primary:not(.toolbar-actions__secondary-btn),
+  > .detail-header__group > button.primary:not(.toolbar-actions__secondary-btn)) > button:not(.primary),
+  .toolbar-actions__buttons:has(> button.primary:not(.toolbar-actions__secondary-btn),
+  > .detail-header__group > button.primary:not(.toolbar-actions__secondary-btn)) > button.toolbar-actions__secondary-btn,
+  .toolbar-actions__buttons:has(> button.primary:not(.toolbar-actions__secondary-btn),
+  > .detail-header__group > button.primary:not(.toolbar-actions__secondary-btn)) > .detail-header__group > button:not(.primary),
+  .toolbar-actions__buttons:has(> button.primary:not(.toolbar-actions__secondary-btn),
+  > .detail-header__group > button.primary:not(.toolbar-actions__secondary-btn)) > .detail-header__group > button.toolbar-actions__secondary-btn,
+  .toolbar-actions__buttons > .toolbar-actions__hint {
+    display: none;
+  }
+
+  /* WHY: on a phone the DetailHeader group wrapper takes no box, so the rules above treat the buttons as the
+       row's own. */
+  .detail-header__group {
+    display: contents;
+  }
+
+  .toolbar-actions__more {
+    display: block;
+    position: relative;
+  }
+
+  .toolbar-actions__more:not(:has(.toolbar-actions__menu button)),
+  .toolbar-actions__buttons:not(:has(> button.primary:not(.toolbar-actions__secondary-btn),
+  > .detail-header__group > button.primary:not(.toolbar-actions__secondary-btn))) > .toolbar-actions__more {
+    display: none;
+  }
+
+  .toolbar-actions__menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: var(--space-xs);
+    z-index: var(--hover-container-z-index);
+    flex-direction: column;
+    gap: var(--space-xs);
+    min-width: 12rem;
+    padding: var(--space-sm);
+    background: var(--cardBg);
+    border: var(--line);
+    border-radius: var(--card-border-radius);
+    box-shadow: var(--shadow-2);
+  }
+
+  .toolbar-actions__menu.is-open {
+    display: flex;
+  }
+
+  .view-toolbar .toolbar-actions__menu button,
+  .detail-header .toolbar-actions__menu button {
+    width: 100%;
+    justify-content: flex-start;
+    text-align: left;
+    white-space: nowrap;
+  }
+}
+
+/* WHY: title, count, box and dropdowns start at the left and Reset and Download sit at the right edge,
+   so a list's first row of data sits under one header line on a laptop. The count is laid out at its
+   widest and Reset at rest, both hidden, so the box holds still while a person types. The dropdowns
+   fold into one button whenever they would wrap (FilterBar.svelte). */
+.filter-bar {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  padding-block: var(--space-xs);
+}
+
+.filter-bar--titled {
+  padding-block: 0.5rem;
+  border-bottom: var(--line);
+}
+
+.filter-bar__title {
+  font-size: 1.25rem;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.filter-bar__subtitle {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* WHY: compounded with `button` so it beats the base button rules, as the command panel's close does. */
+button.filter-bar__close-button {
+  width: var(--dialog-close-button-size);
+  height: var(--dialog-close-button-size);
+  padding: 0;
+  background: none;
+  border: none;
+  font-size: var(--font-size-xl);
+  color: var(--text-muted);
+}
+
+button.filter-bar__close-button:hover {
+  background-color: var(--surface-subtle);
+  color: var(--textColor);
+}
+
+.filter-bar__folded {
+  padding: var(--space-md);
+}
+
+.filter-bar__folded .select-wrapper.selector-auto-width.filter-bar__choice {
+  width: 100%;
+}
+
+/* WHY: the slideout is narrower than the range's label, dropdown and two day boxes, so they wrap. */
+.filter-bar__folded .filter-bar__days {
+  display: flex;
+  flex-wrap: wrap;
+  white-space: normal;
+}
+
+.filter-bar__folded .filter-bar__days .select-wrapper.selector-auto-width.filter-bar__choice {
+  flex: 1 1 10rem;
+  width: auto;
+  min-width: 0;
+}
+
+.filter-bar__count {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.filter-bar__count--resting,
+.filter-bar__reset--resting {
+  visibility: hidden; 
+}
+
+/* WHY: the controls wrap as one group: beside the title while their full width fits, else under it.
+   Reset and Download close the group at its right edge, so they never take a line of their own. */
+.filter-bar__controls {
+  display: flex;
+  flex: 1 1 auto;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.filter-bar__end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-left: auto;
+}
+
+.filter-bar .combobox-wrapper.filter-bar__typed {
+  width: 11rem;
+}
+
+.filter-bar__folded .combobox-wrapper.filter-bar__typed {
+  width: 100%;
+}
+
+.filter-bar__days {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  white-space: nowrap;
+}
+
+.filter-bar__days .date-input-field {
+  width: 10.75rem;
+}
+
+.filter-bar__days-label,
+.filter-bar__days-dash {
+  color: var(--text-muted);
+}
+
+/* WHY: the box is sized for what people type, not for its placeholder: the placeholder ends in an
+   ellipsis and shows whole as the box's tooltip, so the columns and dropdowns keep the width. */
+.filter-bar .text-input-clearable {
+  flex: 0 1 12rem;
+  width: 12rem;
+  min-width: 9rem;
+}
+
+.filter-bar .text-input-clearable .text-input-field {
+  text-overflow: ellipsis;
+}
+
+.filter-bar .select-wrapper.selector-auto-width.filter-bar__choice {
+  width: 9.5rem;
+  min-width: 7rem;
+}
+
+/* WHY: the range's name ("Last 30 days") is the whole filter, so its dropdown never cuts it. */
+.filter-bar .filter-bar__days .select-wrapper.selector-auto-width.filter-bar__choice {
+  flex: none;
+  width: 10.5rem;
+  min-width: 10.5rem;
+}
+
+.inline-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.inline-confirm__prompt {
+  font-size: var(--font-size-small);
+  color: var(--textColor);
+  white-space: nowrap;
+}
+
+.inline-confirm--stacked {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  /* WHY: a table cell is nowrap: wrap inside a bounded box, so opening the confirm never widens the table. */
+  white-space: normal;
+  max-width: 26rem;
+}
+
+.inline-confirm--stacked .inline-confirm__prompt {
+  white-space: normal;
+}
+
+.inline-confirm__detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  font-size: var(--font-size-small);
+  color: var(--textColor);
+}
+
+.inline-confirm__buttons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.view-pinned {
+  flex: none;
+  padding: var(--space-md) 0 0;
+  background: var(--background);
+}
+
+.inline-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  padding-block: var(--space-sm);
+}
+
+.inline-toolbar > * {
+  flex-shrink: 0;
+}
+
+.inline-toolbar label {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--font-size-small);
+  color: var(--textColor);
+  white-space: nowrap;
+}
+
+.inline-toolbar input,
+.inline-toolbar select,
+.inline-toolbar button {
+  height: var(--toolbar-control-height);
+  padding: 0.25rem 0.6rem;
+  font-size: var(--font-size);
+  line-height: 1.2;
+}
+
+.inline-toolbar button.small {
+  padding: var(--padding-button-small);
+  font-size: var(--font-size-small);
+  height: var(--toolbar-control-height);
+}
+
+/* WHY: NumberInput renders a bare <input> with `width: 100%`; with flex-basis auto it claims the row and
+   `.inline-toolbar > * { flex-shrink: 0 }` refuses to shrink it, pushing the rest off-screen. Pin a short
+   fixed width. */
+.inline-toolbar .number-input-field {
+  width: 7rem;
+  flex: 0 0 auto;
+}
+
+/* WHY: the same bare-input problem inside the single-row view toolbar: pin a short fixed width, never shrink. */
+.view-toolbar.view-toolbar--single-row .number-input-field {
+  width: 5rem;
+  flex: 0 0 auto;
+}
+
+/* WHY: TextInput renders a bare <input> with `width: 100%`, which would claim the whole row under
+   `flex-shrink: 0`; let it size to its intrinsic width. */
+.inline-toolbar .text-input-field {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+/* WHY: `.inline-toolbar input, select, button` matches literal elements only; a Switch is a <label>, so pin
+   it to the row's 30px. */
+.inline-toolbar .switch-label {
+  height: var(--toolbar-control-height);
+}
+
+/* WHY: the border is the chip's only visible edge on the pinned strip; border-box makes the 30px include it. */
+.inline-toolbar .file-picker__selected {
+  height: var(--toolbar-control-height);
+  padding-block: 0;
+}
+
+.inline-toolbar__status {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.view-tabs {
+  flex: none;
+  padding: var(--space-md) 0 0;
+  background: var(--background);
+}
+
+.view-toolbar input,
+.view-toolbar select,
+.view-toolbar button {
+  height: var(--toolbar-control-height);
+  padding: 0.25rem 0.6rem;
+  font-size: var(--font-size);
+  line-height: 1.2;
+}
+
+.view-toolbar button.xtra-small {
+  padding: var(--padding-button-xtra-small);
+  font-size: var(--font-size-small);
+  height: 26px;
+}
+
+.view-toolbar button.small {
+  padding: var(--padding-button-small);
+  font-size: var(--font-size-small);
+  height: var(--toolbar-control-height);
+}
+
+.view-toolbar button.medium {
+  padding: var(--padding-button);
+  font-size: var(--font-size);
+  height: 38px;
+}
+
+.view-toolbar button.large {
+  padding: var(--padding-button-large);
+  font-size: var(--font-size-large);
+  height: 46px;
+}
+
+/* WHY: declared after the size rules so it wins their padding (same specificity); aspect-ratio makes it
+   square. */
+.view-toolbar button.icon-only {
+  padding: 0;
+}
+
+.view-toolbar .selector-trigger.xtra-small {
+  padding: var(--padding-button-xtra-small);
+  font-size: var(--font-size-small);
+  height: 26px;
+}
+
+.view-toolbar .selector-trigger.small {
+  padding: var(--padding-button-small);
+  font-size: var(--font-size-small);
+  height: var(--toolbar-control-height);
+}
+
+.view-toolbar .selector-trigger.large {
+  padding: var(--padding-button-large);
+  font-size: var(--font-size-large);
+  height: 46px;
+}
+
+/* WHY: without this compound, `.view-toolbar button`'s 30px and padding beat .selector-option's own
+   declarations. height:auto so a row follows its padding and line-height. */
+.view-toolbar .selector-option {
+  height: auto;
+  padding: var(--space-xs) var(--space-md);
+  font-size: var(--font-size);
+}
+
+/* WHY: one row, never wrap: the one text box shrinks first and every other control keeps its natural width.
+   Every selector is compounded with `.view-toolbar` so it out-ranks the base `.view-toolbar
+   input/select/button` rules on specificity, not source order. */
+.view-toolbar.view-toolbar--single-row {
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+}
+
+.view-toolbar.view-toolbar--single-row .view-toolbar__lead {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.view-toolbar.view-toolbar--single-row .view-toolbar__controls {
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: 0.4rem;
+}
+
+.view-toolbar.view-toolbar--single-row .view-toolbar__trailing {
+  white-space: nowrap;
+}
+
+.view-toolbar.view-toolbar--single-row .text-input-clearable {
+  flex: 0 1 12rem;
+  min-width: 4.5rem;
+}
+
+.view-toolbar.view-toolbar--single-row .date-input-field {
+  flex: 0 0 auto;
+  width: 8.4rem;
+  padding-inline: 0.35rem;
+}
+
+.view-toolbar.view-toolbar--single-row .view-toolbar__controls button,
+.view-toolbar.view-toolbar--single-row .view-toolbar__controls > .flex {
+  flex-shrink: 0;
+}
+
+/* WHY: base .select-wrapper is width:100%, which collapses in a shrinking row, so native-select wrappers fit
+   their widest option. */
+.view-toolbar.view-toolbar--single-row .select-wrapper:not(.selector-auto-width) {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.view-toolbar.view-toolbar--single-row select,
+.view-toolbar.view-toolbar--single-row .selector-trigger {
+  padding-inline: 0.45rem;
+}
+
+.view-toolbar.view-toolbar--single-row .selector-sizer {
+  padding-left: 0.45rem;
+  padding-right: 1.9rem;
+}
+
+.md-active {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--font-size-small);
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.md-add {
+  padding: 0.35rem 0.85rem;
+  border: 0;
+  border-radius: var(--borderRadius);
+  background: var(--primary);
+  color: var(--on-fill);
+  cursor: pointer;
+}
+
+.md-count {
+  font-size: var(--font-size-small);
+  color: var(--metric-color);
+}
+
+.form-page-subtitle {
+  font-size: var(--font-size-small);
+  color: var(--textColor);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.view-toolbar .md-count {
+  color: var(--textColor);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 719px) {
+
+  .view-toolbar:has(.toolbar-actions) .view-toolbar__lead {
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+    row-gap: var(--space-xs);
+  }
+
+  .view-toolbar:has(.toolbar-actions) .view-toolbar__lead h1 {
+    overflow-wrap: anywhere;
+  }
+
+  .view-toolbar:has(.toolbar-actions) .view-toolbar__lead .md-count {
+    white-space: normal;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* WHY: inside .select-wrapper's 100% width it would be squeezed and wrap, growing the toolbar and shifting
+   the table. */
+.view-toolbar__controls .status-text,
+.view-toolbar__controls .status-mark {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* WHY: when the row is crowded the box gives way, never these words. */
+.view-toolbar__controls > .switch-label,
+.view-toolbar__controls > .muted {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.scroll-region {
+  overflow-y: auto;
+}
+
+.scroll-region--sm {
+  max-height: var(--scroll-region-sm);
+}
+
+.scroll-region--md {
+  max-height: var(--scroll-region-md);
+}
+
+.scroll-region--lg {
+  max-height: var(--scroll-region-lg);
+}
+
+.master-data-history {
+  border-top: var(--line);
+  padding-top: var(--space-md);
+}
+
+.master-data-history__heading {
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.master-data-history__list {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-sm);
+  padding-right: var(--space-xs);
+  /* WHY: opening a row can tip the list over its cap; reserving the scrollbar gutter from the start keeps the
+     table one width either way. */
+  scrollbar-gutter: stable;
+  /* CONTRACT(Browser): Chrome's scroll anchoring would move the list when a row opens above its visible part,
+     sliding the row under the sticky header. The reveal action is the only thing that should scroll this
+     list. */
+  overflow-anchor: none;
+}
+
+.master-data-history__list--island {
+  margin-top: 0;
+  padding-right: 0;
+}
+
+.master-data-history__snapshot {
+  margin-top: var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.master-data-history__snapshot-row {
+  display: flex;
+  gap: var(--space-sm);
+  font-size: var(--font-size-small);
+}
+
+.master-data-history__snapshot-label {
+  color: var(--text-muted);
+  min-width: 9rem;
+}
+
+.master-data-history__snapshot-value {
+  color: var(--textColor);
+  word-break: break-word;
+}
+
+/* WHY: `:visited` is pinned to --primary so the browser's default purple never leaks in. */
+.link {
+  border: 0;
+  background: none;
+  color: var(--primary);
+  text-decoration: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.link:visited {
+  color: var(--primary);
+}
+
+.link:hover,
+.link:focus-visible {
+  text-decoration: underline;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* WHY: a square one cell line high (1lh), so a row with no other buttons keeps the height of the other dense
+   tables. */
+.link--open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 1lh;
+  aspect-ratio: 1;
+  padding: 0;
+  vertical-align: top;
+  line-height: 1;
+  border: var(--line);
+  border-radius: var(--borderRadius);
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.link--open:hover,
+.link--open:focus-visible {
+  border-color: var(--border-hover);
+  background: var(--surface-hover);
+  text-decoration: none;
+}
+
+.link--icon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  white-space: nowrap;
+}
+
+.link--related {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  box-sizing: border-box;
+  height: var(--toolbar-control-height);
+  padding: var(--padding-button-small);
+  font-size: var(--font-size-small);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--badge-kind-text);
+  background: var(--badge-kind-bg);
+  border: var(--line);
+  border-radius: var(--borderRadius);
+  text-decoration: none;
+}
+
+.link--related__arrow {
+  font-weight: 400;
+}
+
+.link--related:visited {
+  color: var(--badge-kind-text);
+}
+
+.link--related:hover,
+.link--related:focus-visible {
+  border-color: var(--border-hover);
+  text-decoration: none;
+}
+
+.data-table th.dt-open,
+.data-table td.dt-open {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.edit-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 380px;
+  height: 100vh;
+  background: var(--cardBg);
+  border-left: var(--line);
+  box-shadow: var(--shadow-2);
+  display: flex;
+  flex-direction: column;
+  z-index: var(--slide-out-z-index);
+}
+
+.edit-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  border-bottom: var(--line);
+}
+
+.edit-panel__x {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.edit-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.edit-panel__body label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: var(--font-size-small);
+}
+
+.edit-panel__body input {
+  padding: 0.45rem 0.5rem;
+  border: 1px solid var(--lineColor);
+  border-radius: var(--borderRadius);
+  font: inherit;
+}
+
+.muted {
+  opacity: 0.7;
+  max-width: 60ch;
+}
+
+.panel-close {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  font-size: var(--font-size-2xl);
+  line-height: 1;
+  color: var(--textColor);
+}
+
+.dashboard-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dashboard-section-gap);
+  padding-top: var(--space-xl);
+}
+
+.dashboard-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.dashboard-section > .section-head {
+  margin: 0;
+  font-size: var(--font-size);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.chart-container {
+  width: 100%;
+  overflow: hidden;
+}
+
+.chart-container svg {
+  width: 100%;
+  height: 100%;
+}
+
+.bars .bar {
+  transition: opacity var(--transition-base);
+}
+
+.bars .bar:hover {
+  opacity: 0.8;
+}
+
+.axis-x .gridline,
+.axis-y .gridline {
+  stroke: var(--lineColor);
+  stroke-dasharray: 2;
+  opacity: 0.2;
+}
+
+.axis-x .tick,
+.axis-y .tick {
+  stroke: var(--text-muted);
+  stroke-width: 1;
+}
+
+.axis-x .label,
+.axis-y .label {
+  font-size: var(--font-size-small);
+  fill: var(--textColor);
+}
+
+/* WHY: no hover rule: these bars are not clickable, so nothing should suggest they are. */
+.hbar-label {
+  font-size: var(--font-size-small);
+  fill: var(--textColor);
+}
+
+.hbar-value {
+  font-size: var(--font-size-small);
+  fill: var(--text-muted);
+}
+
+.chart-toggle {
+  display: inline-flex;
+  gap: var(--space-xs);
+}
+
+.chart-toggle button.active {
+  background: var(--primary);
+  color: var(--on-fill);
+  border-color: var(--primary);
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-top: var(--space-sm);
+  font-size: var(--font-size-small);
+}
+
+.chart-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.chart-legend__swatch {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+/* WHY: Link.svelte uses only a caller-supplied class (never `.link` as well), so this owns the button's full
+   look. */
+.btn-primary {
+  display: inline-block;
+  padding: var(--padding-button);
+  background: var(--primary);
+  color: var(--on-fill);
+  border: 1px solid var(--primary);
+  border-radius: var(--borderRadius);
+  font-size: inherit;
+  font-family: inherit;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn-primary:hover {
+  opacity: 0.9;
+}
+
+/* WHY: exactly the toolbar control height, so the toolbar does not grow. Compounded with .btn-primary so it
+   wins the base rule on specificity, not source order. */
+.btn-primary.btn-primary--toolbar {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--toolbar-control-height);
+  padding: 0 var(--space-xl);
+  font-size: var(--font-size);
+}
+
+.vr-form__status {
+  color: var(--text-muted);
+  padding: var(--space-lg) 0;
+}
+
+.vr-section {
+}
+
+.vr-section__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-weight: var(--vr-section-head-weight);
+  font-size: var(--vr-section-head-size);
+  color: var(--text-strong);
+  letter-spacing: 0.01em;
+}
+
+.vr-section__count {
+  font-size: var(--font-size-small);
+  font-weight: normal;
+  color: var(--text-muted);
+}
+
+.vr-section__body {
+  padding-top: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.vr-field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--vr-field-row-gap) var(--vr-field-col-gap);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.field label,
+.field-label {
+  font-weight: var(--field-label-weight);
+  font-size: var(--field-label-size);
+  color: var(--field-label-color);
+  display: block;
+}
+
+.field-labelrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.field-labelrow--bare .field-hint,
+.field-labelrow--bare .field-error {
+  margin-left: 0;
+}
+
+/* WHY: the required tag is real text: a non-colour cue (WCAG 1.4.1) the accent bar's colour cannot carry on
+   its own. */
+.field-tag {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-radius: var(--borderRadius);
+}
+
+.field-tag--required {
+  padding: 0.15rem 0.4rem;
+  background: var(--surface-inset);
+  color: var(--text-muted);
+}
+
+.field-tag--satisfied {
+  font-size: var(--field-label-size);
+  color: var(--success);
+}
+
+.field-hint {
+  margin-left: auto;
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+/* WHY: the error sits in the label row (one line, truncating), so it appearing never changes the field's
+   height or shifts the grid. */
+.field-error {
+  margin-left: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-xs);
+  color: var(--danger);
+}
+
+/* WHY: the accent bar is a ::before so it never takes part in the control's own border or layout;
+   padding-left reserves its gutter. */
+.field-control {
+  position: relative;
+}
+
+.field--required > .field-control,
+.field--satisfied > .field-control {
+  padding-left: var(--space-sm);
+}
+
+.field--required > .field-control::before,
+.field--satisfied > .field-control::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: var(--radius-pill);
+}
+
+.field--required > .field-control::before {
+  background: var(--danger);
+}
+
+.field--satisfied > .field-control::before {
+  background: var(--success);
+}
+
+.vr-field-grid > .panel-notice {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+}
+
+.vr-field-group-hint {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  grid-column: 1 / -1;
+  margin-top: calc(-1 * var(--space-xs));
+}
+
+.field--full {
+  grid-column: 1 / -1;
+}
+
+/* WHY: bottom-anchored so the checkbox aligns with the taller text inputs beside it. */
+.field--checkbox {
+  align-self: end;
+}
+
+.field-control--row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.vr-note {
+  width: 100%;
+  resize: vertical;
+}
+
+.vr-layout input,
+.vr-layout select {
+  height: var(--vr-input-height);
+  padding: var(--vr-input-padding);
+  font-size: var(--vr-body-font-size);
+  border-color: var(--lineColorStrong);
+}
+
+.vr-layout textarea {
+  height: auto;
+  padding: var(--vr-input-padding);
+  font-size: var(--vr-body-font-size);
+  border-color: var(--lineColorStrong);
+}
+
+.vr-layout ::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.vr-dynamic-row {
+  border: 1px solid var(--lineColor);
+  border-radius: var(--borderRadius);
+  padding: var(--space-md) var(--space-md);
+  background: var(--vr-dynamic-row-bg);
+}
+
+.vr-dynamic-row + .vr-dynamic-row {
+  margin-top: var(--space-md);
+}
+
+.vr-dynamic-row__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-md);
+}
+
+.vr-dynamic-row__label {
+  font-weight: 600;
+  font-size: var(--font-size-small);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.vr-add-btn {
+  align-self: flex-start;
+  margin-top: var(--space-sm);
+}
+
+.vr-remove-btn {
+  font-size: var(--font-size-small);
+  color: var(--danger);
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* WHY: pinned to the bottom of .view-scroll so Cancel and a Submit error are always visible together in the
+   long form. Opaque, with a top rule, so scrolled fields do not bleed through. */
+.vr-form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding-block: var(--space-md);
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--cardBg);
+  border-top: var(--line);
+}
+
+/* CONTRACT(Browser): sticky offsets are measured from the scroll container's content box, so .view-scroll's
+   padding-bottom left a strip under the bar where content showed through; a negative bottom equal to it pins
+   the bar flush. Compound, so it beats the base rule regardless of source order. */
+.view-scroll .vr-layout__scroll .vr-form-actions {
+  bottom: calc(-1 * var(--space-3xl));
+}
+
+.vr-form-actions__buttons {
+  display: flex;
+  gap: var(--space-md);
+  align-items: center;
+}
+
+/* WHY: wide, the slot has no box (display: contents) so the row stays the buttons' height; narrow, it is a
+   reserved full-width line below them, so a hint appearing moves nothing. */
+.hint-slot {
+  display: contents;
+}
+
+.vr-form-actions__buttons > * {
+  flex-shrink: 0;
+}
+
+.action-hint {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* WHY: one line, never wrapping, so it cannot grow the footer. */
+.action-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--font-size-small);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.action-hint__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 720px) {
+
+  .vr-form-actions__buttons {
+    flex-wrap: wrap;
+    row-gap: var(--space-sm);
+  }
+
+  .vr-form-actions__buttons > * {
+    max-width: 100%;
+  }
+
+  .hint-slot {
+    display: flex;
+    align-items: center;
+    order: 1;
+    flex: 1 1 100%;
+    min-width: 0;
+    min-height: 1.75rem;
+  }
+
+  .inline-toolbar {
+    flex-wrap: wrap;
+    row-gap: var(--space-sm);
+  }
+
+  /* WHY: a nested control group refused to shrink and sat at its full one-row width (625px in a 344px
+       toolbar); let it wrap. */
+  .inline-toolbar > .flex {
+    flex-wrap: wrap;
+    max-width: 100%;
+    row-gap: var(--space-sm);
+  }
+}
+
+.vr-import-file-input,
+.file-input-hidden {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.vr-section__label-hint {
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  margin-left: var(--space-xs);
+}
+
+.vr-section__required-mark {
+  color: var(--danger);
+  font-weight: normal;
+}
+
+.vr-section__required-mark--done {
+  color: var(--success);
+}
+
+.vr-draft-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--borderRadius);
+  background: var(--primary-tint-bg);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  font-size: var(--font-size-small);
+}
+
+.vr-draft-banner__message {
+  flex: 1;
+  min-width: 0;
+}
+
+.vr-draft-banner__actions {
+  display: flex;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+}
+
+@media (max-width: 720px) {
+
+  .vr-draft-banner__message {
+    flex: 1 1 100%;
+  }
+
+  .vr-draft-banner__actions {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+}
+
+.vr-server-messages {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: 0;
+  margin: 0;
+}
+
+.picker-multi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  max-height: 220px;
+  overflow-y: auto;
+  border: var(--line);
+  border-radius: var(--borderRadius);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--cardBg);
+}
+
+.picker-multi--inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  max-height: none;
+  overflow: visible;
+}
+
+.picker-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--font-size);
+  cursor: pointer;
+  user-select: none;
+  padding: 0.1rem 0;
+}
+
+.picker-option--disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.picker-loading {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.picker-error {
+  font-size: var(--font-size-small);
+}
+
+.picker-multi--grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  flex-direction: unset;
+  max-height: 300px;
+  gap: var(--space-xs) var(--space-lg);
+}
+
+@media (max-width: 1100px) {
+
+  .picker-multi--grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+
+  .picker-multi--grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* WHY: z-index --hover-container-z-index (30) puts the list above slideout panels (20) and headers (5). */
+.combobox-wrapper {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.combobox-input {
+  width: 100%;
+  display: block;
+}
+
+.combobox-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: var(--hover-container-z-index);
+  background: var(--cardBg);
+  border: var(--line);
+  border-top: none;
+  border-radius: 0 0 var(--borderRadius) var(--borderRadius);
+  box-shadow: var(--shadow-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.combobox-option {
+  display: grid;
+  /* WHY: at least 2.5rem and grows to its code, so a long code is never squeezed into the name. */
+  grid-template-columns: minmax(2.5rem, max-content) 1fr auto;
+  align-items: baseline;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-md);
+  cursor: pointer;
+  font-size: var(--font-size);
+  color: var(--textColor);
+}
+
+.combobox-option--no-code {
+  grid-template-columns: 1fr auto;
+}
+
+.combobox-option:hover,
+.combobox-option--highlighted {
+  background: var(--primary-tint-bg);
+}
+
+.combobox-option[aria-selected="true"] {
+  font-weight: 600;
+}
+
+.combobox-option__code {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-small);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.combobox-option__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.combobox-option__sublabel {
+  font-size: var(--font-size-small);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.combobox-match {
+  color: var(--primary);
+  font-weight: 600;
+  font-style: normal;
+}
+
+.combobox-empty {
+  padding: var(--space-sm) var(--space-md);
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+  font-style: italic;
+}
+
+/* WHY: indent the text so it does not run under the clear button. */
+.combobox-wrapper--has-clear .combobox-input {
+  padding-right: 1.75rem;
+}
+
+.combobox-clear {
+  position: absolute;
+  top: 50%;
+  right: var(--space-xs);
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 0 var(--space-xs);
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: var(--font-size-large);
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.combobox-clear:hover {
+  color: var(--textColor);
+}
+
+.text-input-clearable {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.text-input-clearable .text-input-field {
+  padding-right: 1.75rem;
+}
+
+/* WHY: two-class selectors (0,2,0) beat the blanket `.view-toolbar button` compaction (0,1,1). */
+.text-input-clearable .text-input-clear {
+  position: absolute;
+  top: 50%;
+  right: var(--space-xs);
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 0 var(--space-xs);
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: var(--font-size-large);
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.text-input-clearable .text-input-clear:hover {
+  color: var(--textColor);
+}
+
+/* WHY: z-index --hover-container-z-index (30), like Combobox, so the panel floats above the header (5) and
+   any open slideout (20). */
+.search-launcher {
+  position: relative;
+  display: block;
+}
+
+.search-launcher__input {
+  width: 100%;
+  display: block;
+}
+
+.search-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: var(--hover-container-z-index);
+  background: var(--cardBg);
+  border: var(--line);
+  border-top: none;
+  border-radius: 0 0 var(--borderRadius) var(--borderRadius);
+  box-shadow: var(--shadow-2);
+  max-height: 22rem;
+  overflow-y: auto;
+}
+
+.search-dropdown__list {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-xs) 0;
+}
+
+.search-dropdown__row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-md);
+  cursor: pointer;
+  font-size: var(--font-size);
+  color: var(--textColor);
+}
+
+/* WHY: hover and the keyboard highlight differ in strength so a person can tell which row Enter will
+   activate. The highlighted rule lists a `:hover` variant so it ties the plain hover rule and wins when both
+   apply. */
+.search-dropdown__row:hover {
+  background: var(--surface-subtle);
+}
+
+.search-dropdown__row--highlighted,
+.search-dropdown__row--highlighted:hover {
+  background: var(--primary-tint-bg);
+}
+
+/* WHY: a `width` alone does not clip content wider than it, so long text would overlap the row text; both the
+   fixed basis and the overflow/ellipsis are needed. 11rem fits the longest label, "Vendor Company Link". */
+.search-dropdown__type {
+  flex: 0 0 11rem;
+  width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* WHY: min-width:0 overrides flexbox's content-based minimum so this cell can shrink below its text's width
+   instead of overflowing the row. */
+.search-dropdown__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* WHY: capped at 40% so a long subtext cannot starve the main text column. */
+.search-dropdown__subtext {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  font-size: var(--font-size-small);
+  color: var(--text-muted);
+}
+
+.search-dropdown__status {
+  padding: var(--space-sm) var(--space-md);
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+  font-style: italic;
+}
+
+.search-dropdown__footer {
+  padding: var(--space-xs) var(--space-md);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  color: var(--primary);
+  cursor: pointer;
+  border-top: 1px solid var(--lineColor);
+}
+
+.search-dropdown__footer:hover {
+  background: var(--surface-subtle);
+}
+
+.search-dropdown__footer.search-dropdown__row--highlighted {
+  background: var(--primary-tint-bg);
+}
+
+/* WHY: positioned by @floating-ui/dom with the fixed strategy so it escapes overflow-clipped ancestors.
+   z-index 30 floats it above the header (5) and any slideout (20). --positioned is set once the first
+   position resolves, so it never flashes at (0, 0). */
+.tooltip-container {
+  position: relative;
+  display: inline-block;
+}
+
+.tooltip-container--block {
+  display: block;
+  width: 100%;
+  /* WHY: hands a stretched height down to the child; a no-op (computes to auto) when the parent has no
+     definite height. */
+  height: 100%;
+}
+
+.tooltip-content {
+  position: fixed;
+  z-index: var(--hover-container-z-index);
+  background: var(--cardBg);
+  border: var(--line);
+  border-radius: var(--borderRadius);
+  box-shadow: var(--shadow-1);
+  padding: var(--space-xs) var(--space-sm);
+  font-size: var(--font-size-small);
+  line-height: 1.3;
+  color: var(--textColor);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+.tooltip-content--positioned {
+  opacity: 1;
+}
+
+.role-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+/* WHY: one grouped rule with the interactive toggle, so the two cannot drift. button.role-badge-toggle keeps
+   its element selector so it still beats button.xtra-small. */
+.role-badge,
+button.role-badge-toggle {
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-small);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  background: var(--primary-tint-bg);
+  color: var(--primary);
+}
+
+.role-badge.role-badge--selected {
+  background: var(--primary);
+  color: var(--on-fill);
+}
+
+/* WHY: reshaped to the exact box of .role-badge, so a chip in a filter row and the badge in a table cell are
+   one height. A button never rests on a tint, so at rest it is a neutral fill. */
+button.role-badge-toggle {
+  height: auto;
+  border: 0;
+  background-color: var(--surface-inset);
+  color: var(--text-muted);
+}
+
+button.role-badge-toggle:not(:disabled):hover {
+  background-color: var(--surface-hover);
+  color: var(--textColor);
+}
+
+button.role-badge-toggle.role-badge-toggle--selected,
+button.role-badge-toggle.role-badge-toggle--selected:not(:disabled):hover {
+  background-color: var(--primary);
+  color: var(--on-fill);
+}
+
+.view-pinned.view-pinned--filter-row {
+  padding-bottom: var(--space-md);
+}
+
+/* CONTRACT(Browser): a flex container collapses whitespace-only text nodes between inline children, so a pill
+   built from several nodes would render with no space between words; gap restores that spacing. */
+.notice-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-small);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.notice-pill--warning {
+  background: var(--warning-tint-bg);
+  color: var(--warning);
+}
+
+.notice-pill--danger {
+  background: var(--danger-tint-bg);
+  color: var(--danger);
+}
+
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.5rem 0.2rem 0.6rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-small);
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--primary-tint-bg);
+  color: var(--primary);
+}
+
+.chip__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip--disabled {
+  opacity: 0.55;
+}
+
+.chip-remove {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  color: inherit;
+  font-size: var(--font-size-small);
+  line-height: 1;
+}
+
+.chip-remove:hover {
+  opacity: 0.7;
+}
+
+.search-results {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.search-results__item {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--lineColor);
+}
+
+.search-results__type {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: center;
+  /* WHY: fixed grid column plus clip, so a long label ellipsises in its own column instead of overlapping the
+     result title. */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+.search-results__text {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.search-results__subtext {
+  grid-column: 2;
+  grid-row: 2;
+  color: var(--text-muted);
+}
+
+.hc-card {
+  background: var(--cardBg);
+  border: var(--line);
+  border-radius: var(--borderRadius);
+  padding: var(--space-md) var(--space-lg);
+}
+
+.hc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.hc-row__right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.hc-duration {
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.hc-result {
+  margin: var(--space-sm) 0 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.hc-data {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-xs) var(--space-md);
+  margin: var(--space-sm) 0 0;
+  font-size: var(--font-size-xs);
+}
+
+.hc-data dt {
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.hc-data dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  word-break: break-word;
+}
+
+.vr-bank-block {
+  border: 1px solid var(--lineColor);
+  border-radius: var(--borderRadius);
+  background: var(--vr-dynamic-row-bg);
+  padding: var(--space-sm) var(--space-md);
+  margin-top: var(--space-md);
+}
+
+.vr-bank-block__head {
+  font-size: var(--field-label-size);
+  font-weight: 600;
+  color: var(--field-label-color);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: var(--space-sm);
+}
+
+.vr-layout {
+  display: grid;
+  grid-template-columns: var(--vr-rail-width) 1fr;
+  align-items: start;
+  gap: var(--space-xl);
+  width: 100%;
+  max-width: 1100px;
+  padding-block: var(--space-xl);
+}
+
+/* WHY: declared after the base rule so the one-column template wins the tie. */
+.vr-layout.vr-layout--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.vr-layout__rail {
+  position: sticky;
+  top: var(--space-xl);
+  align-self: start;
+}
+
+.vr-layout__scroll {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vr-section-gap);
+  min-width: 0;
+  background: var(--cardBg);
+  border-radius: var(--borderRadius);
+  padding: var(--space-xl);
+}
+
+.vr-section-anchor {
+  scroll-margin-top: var(--space-xl);
+}
+
+.vr-section-anchor + .vr-section-anchor {
+  border-top: 1px solid var(--lineColorStrong);
+  padding-top: var(--vr-section-pre-gap);
+}
+
+.vr-rail {
+  background: var(--cardBg);
+  border-radius: var(--borderRadius);
+  box-shadow: var(--shadow-1);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-size: var(--font-size-small);
+}
+
+.vr-rail__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.vr-rail__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  background: none;
+  border: none;
+  border-left: 3px solid transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--textColor);
+  font-size: var(--font-size-small);
+  transition: background-color var(--transition-base);
+  border-radius: 0;
+}
+
+.vr-rail__item:hover {
+  background: var(--surface-subtle);
+}
+
+.vr-rail__item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.vr-rail__item--active {
+  border-left-color: var(--primary);
+  background: var(--surface-subtle);
+  font-weight: 600;
+}
+
+.vr-rail__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.vr-rail__divider {
+  list-style: none;
+  border-top: 1px solid var(--lineColor);
+  margin: var(--space-xs) var(--space-md);
+}
+
+.vr-rail__item > .vr-rail__label:first-child {
+  padding-inline-start: calc(var(--mark-size) + var(--space-sm));
+}
+
+@media (max-width: 720px) {
+
+  /* WHY: minmax(0, 1fr), not 1fr: a bare 1fr is minmax(auto, 1fr), and the rail's nowrap chip bar would
+       stretch the column to its own width (854px in a 326px viewport), so nothing in the form could fit or
+       truncate. */
+  .vr-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-block: 0;
+    overflow-x: clip; /* CONTRACT(Browser): clip, not hidden: a scroll container would stop the strip from sticking */
+  }
+
+  .vr-layout__rail {
+    min-width: 0;
+    position: sticky;
+    top: 0;
+    z-index: 4; /* WHY: below the header (z=5) but above the form */
+    background: var(--cardBg);
+    border-bottom: 1px solid var(--lineColor);
+    box-shadow: var(--shadow-1);
+  }
+
+  .vr-layout__scroll {
+    padding: var(--space-lg);
+    gap: var(--vr-section-gap);
+    border-radius: 0;
+  }
+
+  /* WHY: a jump to a section stops below the sticky strip, so the heading stays readable. */
+  .vr-section-anchor {
+    scroll-margin-top: calc(var(--vr-strip-height) + var(--space-sm));
+  }
+
+  .vr-rail {
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: var(--space-xs) var(--space-md);
+    gap: 0;
+    scrollbar-width: none;
+  }
+
+  .vr-rail::-webkit-scrollbar {
+    display: none; 
+  }
+
+  .vr-rail__list {
+    flex-direction: row;
+    gap: var(--space-xs);
+    flex-wrap: nowrap;
+  }
+
+  .vr-rail__item {
+    border-left: none;
+    border-bottom: 2px solid transparent;
+    padding: var(--space-xs) var(--space-sm);
+    white-space: nowrap;
+    border-radius: var(--borderRadius);
+    flex-shrink: 0;
+  }
+
+  .vr-rail__item--active {
+    border-bottom-color: var(--primary);
+    border-left-color: transparent;
+  }
+
+  .vr-rail__divider {
+    border-top: none;
+    border-left: 1px solid var(--lineColor);
+    margin: var(--space-xs);
+    align-self: stretch;
+  }
+}
+
+.dq-overview-panels {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  padding-block: var(--space-lg);
+}
+
+.dq-link-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.email-input-error {
+  display: block;
+  margin-top: var(--space-xs);
+  font-size: var(--font-size-small);
+  color: var(--danger);
+}
+
+.user-form-dual-auth {
+  margin-top: var(--space-md);
+}
+
+.user-form-subsection {
+  margin-top: var(--space-lg);
+}
+
+.user-form-subsection:first-child {
+  margin-top: 0;
+}
+
+.company-multi-select {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* WHY: pinned, not the intrinsic fit, which would resize the trigger as the person picks a threshold.
+   Compounded with `.select-wrapper` and `.selector-auto-width` (3 classes) so `width: 9rem` beats both on
+   specificity, not source order. */
+.select-wrapper.selector-auto-width.stale-sweep-days-select {
+  width: 9rem;
+  min-width: 9rem;
+  flex: 0 0 auto;
+}
+
+/* WHY: shrink and ellipsis, never flex-wrap, so a long message truncates instead of wrapping beside the
+   Selector. It does not keep the row on the panel title's line: .panel-head__lead wraps by default. */
+.stale-sweep-metrics {
+  min-width: 0;
+  flex-shrink: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* WHY: the class sets --dt-row-tint, which the row (and a pinned first column) paints itself, so the tint is
+   drawn once. */
+.data-table tr.file-drop-row--active {
+  --dt-row-tint: var(--primary-tint-bg);
+}
+
+.data-table tr.file-drop-row--active > td {
+  box-shadow: inset 0 1px 0 var(--primary), inset 0 -1px 0 var(--primary);
+}
+
+/* WHY: every cell aligns to the first line, so Choose file... and the row label stay level with the file name
+   instead of centring on the taller cell. */
+.data-table tr.dt-row--top > td {
+  vertical-align: top;
+}
+
+/* WHY: the drop-target wrapper keeps the flex chain from .view-container down to .view-scroll, so the table
+   still scrolls under its fixed header. */
+.page-drop-zone {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.page-drop-zone--active {
+  outline: 2px dashed var(--primary);
+  outline-offset: -2px;
+}
+
+.panel-notice__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.data-table tr.row-quiet > td,
+.data-table tr.row-quiet .status-mark {
+  color: var(--text-muted);
+}
+
+.share-message {
+  margin: 0;
+  padding: var(--space-md);
+  white-space: pre-wrap;
+  background: var(--surface-inset);
+  border: var(--line);
+  border-radius: var(--borderRadius);
+}
+
+.recipients-goal {
+  margin: 0 0 var(--space-md);
+  font-size: var(--font-size-md);
+}
+
+.recipients-definition {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0 0 var(--space-md);
+  flex-wrap: wrap;
+}
+
+/* WHY: the cards share seven row tracks through subgrid, so the number, title and hint line up across cards
+   whatever a card leaves out. */
+.recipient-paths {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--space-md);
+  row-gap: 0;
+  margin: 0 0 var(--space-md);
+}
+
+@media (max-width: 720px) {
+
+  .recipient-paths {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .recipient-paths > .recipient-path {
+    margin-bottom: var(--space-md);
+  }
+}
+
+.recipient-path {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 7;
+  row-gap: var(--space-xs);
+  padding: var(--space-md);
+  border: var(--line);
+  border-radius: var(--card-border-radius);
+  background: var(--cardBg);
+  color: var(--textColor);
+  text-decoration: none;
+}
+
+.recipient-path:hover {
+  border-color: var(--border-hover);
+}
+
+.recipient-path--current {
+  border-color: var(--primary);
+}
+
+.recipient-path__count {
+  font-size: var(--font-size-2xl);
+  font-weight: 600;
+}
+
+.recipient-path--clear .recipient-path__count {
+  color: var(--text-muted);
+}
+
+.recipient-path__title {
+  font-weight: 600;
+}
+
+.recipient-path__hint {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.recipient-path__caption {
+  margin-top: var(--space-sm);
+  color: var(--text-quiet);
+  font-size: var(--font-size-small);
+}
+
+.recipient-path__caption--above {
+  margin-top: 0;
+}
+
+.recipient-path__bands {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.recipient-path__band {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.recipient-path__band-count {
+  color: var(--text-muted);
+  font-size: var(--font-size-large);
+}
+
+.recipient-path__band--recent .recipient-path__band-count {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.recipient-path__band-label {
+  text-wrap: balance;
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.recipients-browse {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin: 0 0 var(--space-lg);
+  flex-wrap: wrap;
+}
+
+.recipient-name--inactive,
+.recipient-name--inactive .link {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.recipient-person-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.recipient-person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-sm);
+  border-bottom: var(--line);
+}
+
+.view-toolbar__controls .combobox-wrapper {
+  flex: 0 0 auto;
+  width: 16rem;
+}
+
+/* WHY: vertical Tabs share the menu row look through these selector lists, never by copying NavItem's classes
+   in markup. The keyboard cursor is an inset bar so the text never shifts. */
+.menu-row,
+.menu-row:visited,
+.tabs.vertical > .tab {
+  display: block;
+  width: 100%;
+  padding: var(--space-sm) var(--space-lg);
+  border: 0;
+  border-radius: var(--borderRadius);
+  background: transparent;
+  font-weight: 500;
+  text-align: left;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: background-color var(--transition-base), color var(--transition-base);
+}
+
+.menu-row:hover,
+.tabs.vertical > .tab:hover {
+  background: var(--surface-hover);
+  color: var(--textColor);
+}
+
+.menu-row.is-selected,
+.menu-row.is-selected:visited,
+.menu-row.is-selected:hover,
+.tabs.vertical > .tab.active,
+.tabs.vertical > .tab.active:hover {
+  background: var(--nav-selected-bg);
+  color: var(--textColor);
+  font-weight: 600;
+}
+
+.menu-row.is-cursor {
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+.menu-row:focus-visible,
+.tabs.vertical > .tab:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.menu-row.is-sub {
+  padding-left: var(--space-2xl);
+}
+
+.tabs.vertical > .tab.active .md-count,
+.tabs.vertical > .tab.active .authorizer-tab-count {
+  color: var(--metric-color);
+}
+
+.tabs.vertical {
+  flex-wrap: nowrap;
+}
+
+.tabs.vertical > .menu-heading {
+  border: 0;
+  padding-top: var(--space-md);
+}
+
+.tabs.vertical > .menu-heading:first-child {
+  padding-top: 0;
+}
+
+.menu-heading {
+  padding: var(--space-sm) var(--space-lg);
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+/* WHY: the pane is a flex column with flex: 1 / min-height: 0, like .view-container, so a page's toolbar,
+   .view-scroll and sticky table header keep the height chain. */
+.section-layout {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-lg);
+  position: relative;
+}
+
+.section-layout.no-menu {
+  display: contents;
+}
+
+.section-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.section-layout.no-menu > .section-content {
+  display: contents;
+}
+
+.section-menu {
+  flex: none;
+  width: var(--section-menu-width);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--space-md);
+  border-right: var(--line);
+  overflow-y: auto;
+}
+
+.section-menu__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding-inline: var(--space-sm);
+}
+
+.section-menu__links {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-sm) var(--space-sm) var(--space-3xl);
+}
+
+/* WHY: instant, never an animated width: the tables beside it would reflow every frame. */
+.section-layout.is-folded .section-menu {
+  width: var(--section-strip-width);
+  overflow: hidden;
+}
+
+.section-layout.is-folded .section-menu__title,
+.section-layout.is-folded .section-menu__links {
+  display: none;
+}
+
+.section-menu-backdrop {
+  display: none;
+}
+
+@media (max-width: 720px) {
+
+  .section-layout {
+    gap: 0;
+  }
+
+  /* WHY: the panel starts one gutter left of .section-layout, so the strip and open menu leave no empty band
+       in .view-container's gutter. */
+  .section-menu {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(-1 * var(--view-gutter));
+    z-index: 2;
+    background: var(--cardBg);
+    box-shadow: var(--shadow-2);
+    transition: transform var(--transition-slide), box-shadow var(--transition-slide);
+  }
+
+  .section-menu__head {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+  }
+
+  .section-layout.is-folded .section-menu {
+    width: var(--section-menu-width);
+    overflow: hidden;
+    transform: translateX(calc(var(--section-strip-width) - var(--section-menu-width)));
+    box-shadow: none;
+  }
+
+  /* WHY: kept mounted so the close animates, but out of sight and out of the tab order once folded. */
+  .section-layout.is-folded .section-menu__title,
+  .section-layout.is-folded .section-menu__links {
+    display: block;
+    visibility: hidden;
+  }
+
+  .section-layout.is-folded .section-menu__links {
+    display: flex;
+    /* WHY: hidden only once the slide has finished, so the close shows the panel leaving */
+    transition: visibility 0s linear var(--duration-slide);
+  }
+
+  .section-layout:not(.no-menu) .section-content {
+    margin-left: calc(var(--section-strip-width) - var(--view-gutter) + var(--space-sm));
+  }
+
+  .section-menu-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: var(--backdrop-slideout);
+    z-index: 1;
+    opacity: 1;
+    /* WHY: fades over the slide's own duration, so the backdrop and the menu finish together */
+    transition: opacity var(--duration-slide) linear;
+  }
+
+  .section-layout.is-folded .section-menu-backdrop {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .copy-text.copied .copy-text__check,
+  .dashboard-card--changed,
+  .work-matrix__cell--changed {
+    animation: none;
+  }
+
+  .section-menu,
+  .section-menu-backdrop,
+  .section-layout.is-folded .section-menu__links {
+    transition: none;
+  }
+}
+
+@media print {
+
+  .section-menu {
+    display: none;
+  }
+}
+
+.checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.checklist__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.checklist__line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mark-gap);
+  min-width: 0;
+}
+
+.checklist__line button.link {
+  text-align: left;
+  font-size: inherit;
+  line-height: inherit;
+  min-width: 0;
+}
+
+.checklist__note {
+  padding-left: calc(var(--mark-size) + var(--mark-gap));
+  font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
+}
+
+.vr-layout.vr-layout--single.vr-layout--status {
+  grid-template-columns: minmax(0, 1fr) var(--vr-aside-width);
+  max-width: 1200px;
+}
+
+.vr-layout.vr-layout--status:not(.vr-layout--single) {
+  grid-template-columns: var(--vr-rail-width) minmax(0, 1fr) var(--vr-aside-width);
+  max-width: 1400px;
+}
+
+.vr-layout__status {
+  position: sticky;
+  top: var(--space-xl);
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.vr-layout__end {
+  min-width: 0;
+}
+
+@media (max-width: 1099px) {
+
+  .detail-layout--evidence-first .detail-layout__evidence {
+    order: -1;
+  }
+}

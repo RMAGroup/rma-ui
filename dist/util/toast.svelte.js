@@ -1,0 +1,24 @@
+// WHY: one message at a time, a newer one replacing the older, and never anything the person must
+// act on: an error shows where the screen shows errors. No ARIA, by the app's standing rule.
+export const TOAST_MS = 6000;
+class Toast {
+    message = $state('');
+    timer = null;
+    show = (text) => {
+        this.clearTimer();
+        this.message = text;
+        if (typeof setTimeout === 'undefined')
+            return;
+        this.timer = setTimeout(this.dismiss, TOAST_MS);
+    };
+    dismiss = () => {
+        this.clearTimer();
+        this.message = '';
+    };
+    clearTimer() {
+        if (this.timer !== null)
+            clearTimeout(this.timer);
+        this.timer = null;
+    }
+}
+export const toast = new Toast();

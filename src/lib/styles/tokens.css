@@ -1,0 +1,281 @@
+:root {
+  --font-sans: "IBM Plex Sans", "IBM Plex Sans Thai Looped", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --paper: #f1f4f2;
+  --ink: #1f2b29;
+  --soft: #55625f;
+  --quiet: #6c7875;
+  --stone: #7f8b87;
+  --blue: #336085;
+  --lightBlue: #b7c6d2;
+  --jade: #2f7259;
+  --clay: #a2503c;
+  --honey: #8a6420;
+  --background: var(--paper);
+  --cardBg: #ffffff;
+  --surface-subtle: var(--paper);
+  --surface-inset: #e9edeb;
+  --surface-hover: var(--lineColor);
+  --surface-highlight: #e6ecea;
+  /* WHY: strong enough to follow a row across 1,500 px */
+  --surface-money: #eef4f1;
+  --card-bg-secondary: var(--surface-subtle);
+  --lineColor: #dfe5e2;
+  --lineColorStrong: #c6cfcb;
+  --line: 1px solid var(--lineColor);
+  --line-strong: 1px solid var(--lineColorStrong);
+  --line-faint: rgb(128 128 128 / 0.3);
+  --border-hover: var(--soft);
+  --textColor: var(--ink);
+  --text-strong: var(--ink);
+  --text-muted: var(--soft);
+  --text-quiet: var(--quiet);
+  /* WHY: reaches text contrast on a white surface only */
+  --text-disabled: var(--stone);
+  --text-emphasis: var(--danger);
+  --metric-color: var(--text-muted);
+  --on-fill: #ffffff;
+  --on-fill-muted: rgb(255 255 255 / 0.55);
+  --fill-neutral: var(--ink);
+  --fill-quiet: var(--soft);
+  --primary: var(--blue);
+  --primary-hover: #2b5273;
+  /* WHY: darker than --lightBlue (#b7c6d2) so its white text is 2.09:1; --lightBlue would give 1.75. */
+  --primary-disabled: #a3b6c6;
+  --nav-selected-bg: var(--lightBlue);
+  --danger: var(--clay);
+  --confirm: #a4432f;
+  --confirm-hover: #8d3826;
+  --warning: var(--honey);
+  /* WHY: attention, never a status */
+  --success: var(--jade);
+  --input-focus-ring: 0 0 0 2px rgba(51, 96, 133, 0.16);
+  /* WHY: anything that lines up under a mark's word (a checklist's files) derives its indent from these two,
+  never from a literal. */
+  --mark-size: 12px;
+  --mark-gap: 7px;
+  /* INVARIANT(scripts/tokenRules.test.ts): stone darkened (#7f8b87 -> #6d7975, same hue) for the two marks
+  only. Stone is 3.19:1 on the page ground, 2.97:1 on a highlighted Selector option and 2.74:1 on a warning
+  notice, under the 3.5:1 a mark needs; #6d7975 is the smallest step that reaches 3.5 on all of them.
+  --text-disabled stays on stone. */
+  --mark-draft: #6d7975;
+  --mark-pending: var(--blue);
+  --mark-changes: var(--clay);
+  --mark-done: var(--jade);
+  --mark-off: #6d7975;
+  --mark-flag: var(--honey);
+  --badge-kind-bg: #e3ecf5;
+  --badge-kind-text: #2c5276;
+  --badge-tag-bg: var(--surface-inset);
+  --badge-tag-text: #4f5d5d;
+  --badge-waiting-bg: #fbedd3;
+  --badge-waiting-text: #7f5410;
+  --badge-done-bg: #dff0e6;
+  --badge-done-text: #2a6347;
+  --badge-attention-bg: #fbe6dc;
+  --badge-attention-text: #94401f;
+  --field-row-pitch: 28px;
+  --panel-gap: 12px;
+  --cols-gap-sm: var(--space-sm);
+  --detail-title-size: 20px;
+  --detail-title-line: 28px;
+  --detail-desc-size: 15px;
+  --detail-desc-line: 22px;
+  --primary-tint-bg: rgba(51, 96, 133, 0.12);
+  /* WHY: a value the form filled in, tinted until the person changes it */
+  --warning-tint-bg: rgba(138, 100, 32, 0.12);
+  /* WHY: not the mock's 0.12: clay text on a 0.12 tint reads 4.31:1 on the page ground, under AA. */
+  --danger-tint-bg: rgba(162, 80, 60, 0.07);
+  --header-bg: #e3eae7;
+  --header-line: var(--lineColorStrong);
+  --header-text: var(--ink);
+  --header-text-muted: var(--soft);
+  --header-hover-bg: rgb(31 43 41 / 0.08);
+  --header-field-bg: var(--cardBg);
+  --header-field-border: var(--lineColorStrong);
+  --wash-hover: rgb(0 0 0 / 0.05);
+  --wash-hover-strong: rgb(0 0 0 / 0.09);
+  --backdrop-slideout: rgb(68 68 68 / 0.2);
+  --backdrop-light: rgba(0, 0, 0, 0.3);
+  --backdrop-dark: rgba(0, 0, 0, 0.7);
+  --shadow-0: inset 0 1px 2px 0 rgb(0 0 0 / 0.06);
+  --shadow-1: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-2: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lift: 0 8px 14px -3px rgb(0 0 0 / 0.14);
+  --shadow-hairline: 0 1px 4px rgb(0 0 0 / 0.06);
+  --chart-1: var(--blue);
+  --chart-2: var(--jade);
+  --chart-3: var(--honey);
+  --chart-4: var(--clay);
+  --chart-bar: var(--chart-1);
+  --chart-neutral: var(--stone);
+  /* WHY: always light, in any colour scheme. An email template's rendered HTML is author-styled for a white
+  page, so .email-rendered keeps its own light panel; a dark scheme must not redefine these. */
+  --email-surface: #ffffff;
+  --email-text: #1f2b29;
+  --email-line: #dfe5e2;
+  --env-production: #1e40af;
+  --env-staging: #d97706;
+  --env-local: #c026d3;
+  --env-stripe: 4px;
+  --env-badge-text: #ffffff;
+  --env-dot: #e1850e;
+  --font-size: 13px;
+  --font-size-small: 11px;
+  --font-size-large: 14px;
+  --font-size-xs: 0.75rem;
+  --font-size-base: 1rem;
+  --font-size-md: 1.125rem;
+  --font-size-lg: 17px;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 2rem;
+  --font-size-3xl: 2.5rem;
+  --line-height: 1.5;
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 0.75rem;
+  --space-lg: 1rem;
+  --space-xl: 1.5rem;
+  --space-2xl: 2rem;
+  --space-3xl: 3rem;
+  --table-cell-pad-x: 0.75rem;
+  /* WHY: the pinned and grouped columns pay their 1px rule out of this padding */
+  --panel-padding: var(--space-lg) var(--space-2xl);
+  --island-padding-y: var(--space-md);
+  --island-padding-x: var(--space-lg);
+  --borderRadius: 4px;
+  --card-border-radius: 6px;
+  --radius-pill: 9999px;
+  --transition-base: 90ms ease;
+  --duration-slide: 300ms;
+  --ease-slide: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --transition-slide: var(--duration-slide) var(--ease-slide);
+  --transition-fade: 200ms linear;
+  --headerHeight: 40px;
+  /* WHY: one height for every table row, so a row never jumps because a button or a status mark does not fit.
+  A cell that wraps still grows; these are the floor. */
+  --row-table: 26px;
+  --row-head: 26px;
+  --row-group: 24px;
+  --dt-fixed-max-width: min(16rem, 40vw);
+  --dt-clip-width: 32ch;
+  /* WHY: a set width the cell provably fits (see .dt-fixed.dt-open), so the column after it knows where to stick. */
+  --dt-open-width: 4.5rem;
+  --opacity-waiting: 0.4;
+  /* WHY: stays 0px (no layout shift) unless ReadOnlyBanner.svelte renders; `body:has(.read-only-banner)`
+  below sets it, the same idiom as `body:has(.slide-out-panel)` for --header-z-index. */
+  --readOnlyBannerHeight: 0px;
+  --harnessBannerHeight: 0px;
+  --header-z-index: 5;
+  --modal-bg-z-index: 9;
+  --slide-out-z-index: 20;
+  --hover-container-z-index: 30;
+  --slideout-sm:     350px;
+  --slideout-md:     500px;
+  --slideout-lg:     680px;
+  --slideout-xl:     900px;
+  --slideout-fluid:  min(85vw, 1100px);
+  --slideout-grow:   clamp(var(--slideout-md), 36vw, 760px);
+  --scroll-region-sm: 12rem;
+  --scroll-region-md: 20rem;
+  --scroll-region-lg: 28rem;
+  --toolbar-control-height: 30px;
+  --padding-button-small: 4px 8px;
+  --padding-button-xtra-small: 2px 4px;
+  --padding-button: 8px 16px;
+  --padding-button-large: 12px 20px;
+  --padding-button-xlarge: 16px 32px;
+  --padding-select: 8px 16px;
+  --dialog-bg: var(--cardBg);
+  --dialog-border-radius: var(--borderRadius);
+  --dialog-border-color: var(--lineColor);
+  --dialog-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --dialog-backdrop: var(--backdrop-dark);
+  --dialog-header-padding: 1.5rem 2rem 1rem 2rem;
+  --dialog-body-padding: 2rem;
+  --dialog-min-width: 400px;
+  --dialog-max-width: 600px;
+  --dialog-offset-top: 12vh;
+  --dialog-max-height: 76vh;
+  --dialog-close-button-size: 24px;
+  --progress-height-medium: 8px;
+  --progress-bg: var(--surface-subtle);
+  --progress-border-radius: var(--borderRadius);
+  --auth-form-width: 420px;
+  --spinner-size: 24px;
+  --spinner-border-width: 3px;
+  --card-padding: 1rem;
+  /* WHY: a uniform-height floor, so a sparse card (no type chips) lines up with a full one in the grid. */
+  --card-min-height: 7.5rem;
+  --card-grid-min: 300px;
+  --form-label-font-weight: 600;
+  --form-label-font-size: var(--font-size);
+  --form-label-color: var(--textColor);
+  --form-panel-padding-x: 1.5rem;
+  --field-label-color: var(--text-muted);
+  --field-label-weight: 400;
+  --field-label-size: 0.75rem;
+  --vr-section-head-size: var(--font-size-large);
+  --vr-section-head-weight: 600;
+  --vr-body-font-size: 13px;
+  --vr-dynamic-row-bg: var(--cardBg);
+  --vr-input-height: 30px;
+  --vr-input-padding: 4px 10px;
+  --vr-section-gap: var(--space-2xl);
+  --vr-section-pre-gap: var(--space-2xl);
+  --vr-field-row-gap: 1.25rem;
+  --vr-field-col-gap: var(--space-md);
+  --profile-avatar-size: 64px;
+  --profile-build-margin-top: 1.25rem;
+  --profile-fields-gap: 0.85rem;
+  --profile-field-gap: 0.2rem;
+  --dashboard-section-gap: var(--space-lg);
+  --dashboard-card-bg: var(--cardBg);
+  --dashboard-card-border: var(--line);
+  --dashboard-card-radius: var(--card-border-radius);
+  /* WHY: the padding is split so the link inside carries the top and sides: the click target is the whole top
+  of the cell, not just the digits. */
+  --dashboard-cell-pad-x: 14px;
+  --dashboard-cell-pad-top: 10px;
+  --dashboard-cell-pad-bottom: 11px;
+  /* WHY: 12px literals, not --font-size-xs: that token is 0.75rem on this 13px root, which is 9.75px. */
+  --dashboard-label-size: 12px;
+  --dashboard-label-weight: 400;
+  --dashboard-label-color: var(--text-strong);
+  --dashboard-value-size: 21px;
+  --dashboard-value-weight: 500;
+  --dashboard-value-color: var(--text-strong);
+  --dashboard-meta-size: 12px;
+  --dashboard-meta-color: var(--text-muted);
+  /* WHY: on a very wide window a dashboard section stops growing, so a row can still be read from end to end. */
+  --dashboard-max-width: 1500px;
+  --highlight-target-hold: 1.5s;
+  --highlight-target-fade: 2s;
+}
+
+:root {
+  --vr-rail-width: 180px;
+  --vr-strip-height: 1.8rem;
+}
+
+:root {
+  --view-gutter: var(--space-2xl);
+  /* WHY: equals .view-container's side padding; the phone section menu offsets by it */
+  --section-menu-width: 15rem;
+  --section-strip-width: 2.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  :root {
+    --transition-base: 0s;
+    --duration-slide: 0ms;
+    --transition-slide: 0s;
+    --transition-fade: 0s;
+    --highlight-target-fade: 0s;
+  }
+}
+
+:root {
+  --vr-aside-width: 19rem;
+}

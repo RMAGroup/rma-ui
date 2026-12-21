@@ -1,0 +1,48 @@
+import type { DataTableColumn } from '$lib/components/layout/DataTable.svelte';
+import type { FacetView, TickCount } from '$lib/reactiveQueryHandlers/listNarrowing';
+
+export interface DayRangeView {
+  label: string;
+  ahead: boolean;
+  from: string;
+  to: string;
+  /** WHY: the first day after the last sends nothing, and the bar says so. */
+  reversed: boolean;
+}
+
+// WHY: what FilterBar draws, so a table filtered in the browser (DataTableFilter) and one
+// filtered on the server (ServerList) look and behave the same.
+export interface TableFilterView {
+  text: string;
+  readonly countText: string;
+  /** WHY: Reset shows only then; a capped list has a count at rest but nothing to reset. */
+  readonly isNarrowed: boolean;
+  readonly countReserve: string;
+  readonly facetViews: FacetView[];
+  readonly canDownload: boolean;
+  /** WHY: false on a list whose file would mislead (raw codes nobody reads), so the bar draws no Download. */
+  readonly offersDownload?: boolean;
+  readonly downloadTitle: string;
+  readonly downloadError: string;
+  readonly emptyMessage: string | undefined;
+  setFacet: (key: string, value: string | null) => void;
+  /** WHY: only a list with a date column has a range; a table filtered in the browser has none. */
+  readonly days?: DayRangeView | null;
+  setDays?: (from: string, to: string) => void;
+  /** WHY: a flag that overlaps the other choices (Mine) is ticked, with its count, beside the dropdowns. */
+  readonly ticks?: TickCount[];
+  setTick?: (key: string, on: boolean) => void;
+  clear: () => void;
+}
+
+// WHY: a list whose handler owns its rows, its sort and its Download (a ServerList, or rows the
+// browser holds under a page's own narrowing); DataTable draws `rows` as they come.
+export interface TableSource<Row extends object> extends TableFilterView {
+  readonly rows: readonly Row[];
+  readonly ready: boolean;
+  readonly loading: boolean;
+  /** WHY: DataTable hands over its remembered sort before the first load, so that load already uses it. */
+  useSort: (column: string | null, descending: boolean) => void;
+  sortBy: (column: string | null, descending: boolean) => void;
+  downloadAll: (visible: DataTableColumn<Row>[], name: string) => Promise<void> | void;
+}

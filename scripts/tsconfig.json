@@ -1,0 +1,17 @@
+{
+  // Type-checks scripts/ (the validators and their tests): svelte-check reads only src/.
+  // Run by `bun run check` as `tsc -p scripts`.
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "es2022",
+    "lib": ["es2023", "dom"],
+    "types": ["bun"],
+    "allowImportingTsExtensions": true,
+    "paths": { "$lib": ["../src/lib"], "$lib/*": ["../src/lib/*"] }
+  },
+  "include": ["./**/*.ts", "../src/app.d.ts"]
+}

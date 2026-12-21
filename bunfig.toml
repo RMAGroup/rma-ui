@@ -1,0 +1,4 @@
+# `bun test` only: compiles Svelte rune modules and components (scripts/test-preload.ts).
+# The `test` script passes `--isolate`, so a mock.module in one file cannot leak into the next.
+[test]
+preload = ["./scripts/test-preload.ts"]

@@ -1,0 +1,139 @@
+<script lang="ts">
+  import { ComboboxHandler, type ComboboxItem } from './comboboxHandler.svelte';
+
+  function scrollSelectedIntoView(node: HTMLElement, highlighted: boolean) {
+    if (highlighted) node.scrollIntoView({ block: 'nearest' });
+    return {
+      update(newHighlighted: boolean) {
+        if (newHighlighted) node.scrollIntoView({ block: 'nearest' });
+      },
+    };
+  }
+
+  interface Props<V> {
+    items: ComboboxItem<V>[];
+    value: V | null;
+    disabled?: boolean;
+    placeholder?: string;
+    loading?: boolean;
+    allowFreeText?: boolean;
+    clearAfterSelect?: boolean;
+    showCode?: boolean;
+    /** WHY: the items come matched and ranked by a server search, so they are shown as given. */
+    searched?: boolean;
+    /** WHY: the chosen entry, for its label when a searched list does not hold it. */
+    selectedItem?: ComboboxItem<V> | null;
+    testid?: string;
+    class?: string;
+    onchange?: (value: V | null) => void;
+    /** WHY: lets a caller fetch its items from the server as the person types. */
+    oninput?: (text: string) => void;
+    /** WHY: lets a searched list load its first entries before anything is typed. */
+    onfocus?: () => void;
+  }
+
+  let {
+    items,
+    value,
+    disabled = false,
+    placeholder = '— select —',
+    loading = false,
+    allowFreeText = false,
+    clearAfterSelect = false,
+    showCode = true,
+    searched = false,
+    selectedItem = null,
+    testid,
+    class: extraClass,
+    onchange,
+    oninput,
+    onfocus,
+  }: Props<any> = $props();
+
+  // WHY: allowFreeText, clearAfterSelect, showCode and searched are fixed per mount, not reactive.
+  const h = new ComboboxHandler<any>({ allowFreeText, clearAfterSelect, showCode, searched });
+
+  // WHY: Math.random() is safe: a presentational id for aria-controls, created once, not a key or
+  // a domain id.
+  const listboxId = `combobox-list-${Math.random().toString(36).slice(2, 9)}`;
+
+  $effect(() => { h.setItems(items); });
+  $effect(() => { h.setSelected(value); });
+  $effect(() => { h.setKnownSelectedItem(selectedItem); });
+</script>
+
+<div data-testid={testid} class="combobox-wrapper{extraClass ? ` ${extraClass}` : ''}{(allowFreeText ? h.inputText !== '' : h.selectedValue !== null) && !disabled ? ' combobox-wrapper--has-clear' : ''}">
+  <input
+    type="text"
+    role="combobox"
+    class="combobox-input"
+    value={h.inputText}
+    {disabled}
+    placeholder={loading ? 'Loading…' : placeholder}
+    aria-label="Search"
+    aria-autocomplete="list"
+    aria-expanded={h.open}
+    aria-haspopup="listbox"
+    aria-controls={listboxId}
+    autocomplete="off"
+    oninput={(e) => {
+      h.handleInput(e.currentTarget.value);
+      oninput?.(e.currentTarget.value);
+    }}
+    onfocus={() => {
+      h.handleFocus();
+      onfocus?.();
+    }}
+    onblur={() => h.handleBlur(allowFreeText ? (v) => onchange?.(v) : undefined)}
+    onkeydown={(e) => {
+      const consumed = h.handleKeydown(e, (v) => onchange?.(v));
+      if (consumed) e.preventDefault();
+    }}
+  />
+
+  {#if (allowFreeText ? h.inputText !== '' : h.selectedValue !== null) && !disabled}
+    <button
+      type="button"
+      class="combobox-clear"
+      aria-label="Clear selection"
+      tabindex="-1"
+      onmousedown={(e) => {
+        // WHY: stops the input's blur firing before the clear completes.
+        e.preventDefault();
+        h.clear((v) => onchange?.(v));
+      }}
+    >×</button>
+  {/if}
+
+  {#if h.open && !disabled && h.filtered.length > 0}
+    <ul id={listboxId} class="combobox-list" role="listbox">
+      {#each h.filtered as item, i (item.value)}
+        {@const isHighlighted = h.effectiveHighlightedIndex === i}
+        {@const codeSegs = h.highlightSegments(item.code)}
+        {@const labelSegs = h.highlightSegments(item.label)}
+        {@const sublabelSegs = item.sublabel ? h.highlightSegments(item.sublabel) : null}
+        <li
+          class="combobox-option{isHighlighted ? ' combobox-option--highlighted' : ''}{showCode ? '' : ' combobox-option--no-code'}"
+          role="option"
+          aria-selected={item.value === h.selectedValue}
+          use:scrollSelectedIntoView={isHighlighted}
+          onmousedown={(e) => {
+            // WHY: stops the input's blur firing before the click selects.
+            e.preventDefault();
+            h.selectItem(item, (v) => onchange?.(v));
+          }}
+        >
+          {#if showCode}<span class="combobox-option__code">{#if codeSegs}{codeSegs.before}<strong class="combobox-match">{codeSegs.match}</strong>{codeSegs.after}{:else}{item.code}{/if}</span>{/if}
+          <span class="combobox-option__label">{#if labelSegs}{labelSegs.before}<strong class="combobox-match">{labelSegs.match}</strong>{labelSegs.after}{:else}{item.label}{/if}</span>
+          {#if item.sublabel}
+            <span class="combobox-option__sublabel">{#if sublabelSegs}{sublabelSegs.before}<strong class="combobox-match">{sublabelSegs.match}</strong>{sublabelSegs.after}{:else}{item.sublabel}{/if}</span>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+  {/if}
+
+  {#if h.open && !disabled && h.filtered.length === 0 && !loading}
+    <div class="combobox-empty" role="status">No matches</div>
+  {/if}
+</div>
