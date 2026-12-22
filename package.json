@@ -1,6 +1,6 @@
 {
   "name": "@rmagroup/ui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The RMA design layer: tokens, element rules and the shared elements/ and layout/ components of vp-client and ship-client.",
   "license": "UNLICENSED",
   "repository": {
@@ -26,7 +26,7 @@
   },
   "scripts": {
     "package": "svelte-kit sync && svelte-package && find dist -name '*.test.*' -delete",
-    "check": "svelte-kit sync && bun run scripts/validate-design-rules.ts && bun run scripts/validate-tokens.ts && bun run scripts/validate-native-controls.ts && bun run scripts/validate-component-classes.ts && bun run scripts/validate-effects.ts && bun run scripts/validate-button-sizes.ts && bun run scripts/validate-comments.ts && bun run scripts/validate-test-names.ts && tsc -p scripts && svelte-check --tsconfig ./tsconfig.json",
+    "check": "svelte-kit sync && bun run scripts/validate-design-rules.ts && bun run scripts/validate-tokens.ts && bun run scripts/validate-native-controls.ts && bun run scripts/validate-component-classes.ts && bun run scripts/validate-effects.ts && bun run scripts/validate-button-sizes.ts && bun run scripts/validate-comments.ts && bun run scripts/validate-test-names.ts && bun run scripts/validate-ui-copy.ts && bun run scripts/validate-person-names.ts && bun run scripts/validate-primary-buttons.ts && bun run scripts/validate-mutation-buttons.ts && bun run scripts/validate-role-gates.ts && bun run scripts/validate-layers.ts && tsc -p scripts && svelte-check --tsconfig ./tsconfig.json",
     "test": "bun test --isolate scripts src",
     "verify:dist": "bun run package && git diff --exit-code -- dist && test -z \"$(git status --porcelain -- dist)\""
   },
