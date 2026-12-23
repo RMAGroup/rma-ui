@@ -67,7 +67,7 @@
           <Icon name={kindInfo.icon} size={13} />
           {#if kindDetail}<span>{kindInfo.label}</span>{/if}
           {#if kindPath}
-            <Link path={kindPath} class="detail-header__code-link" title="All {kindInfo.label.toLowerCase()}s">{kindDetail ?? kindInfo.label}</Link>
+            <Link path={kindPath} class="detail-header__code-link" title="All {kindInfo.label.toLowerCase().replace(/y$/, 'ie')}s">{kindDetail ?? kindInfo.label}</Link>
           {:else}
             <span>{kindDetail ?? kindInfo.label}</span>
           {/if}
