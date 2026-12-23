@@ -7,6 +7,8 @@ export declare class RecordLayoutOrchestrator {
     private width;
     private height;
     private known;
+    private decidedRecord;
+    private readonly busy;
     private scrolledFor;
     /** WHY: names the record once everything the page needs has loaded; null while it is still coming or the page is left. */
     private readonly record;
@@ -20,12 +22,14 @@ export declare class RecordLayoutOrchestrator {
     readonly pendingKey: string;
     readonly settled: boolean;
     readonly settledKey: string;
-    /** WHY: while a choice is pending the sections are drawn on one page to be measured. */
+    /** WHY: while a choice is pending the sections are drawn on one page to be measured. One of the two is always
+     *  true: a record is never left without its sections while a choice is waited for. */
     readonly showAllSections: boolean;
     readonly showTabs: boolean;
     constructor(kind: string, signature: () => string | null, options?: {
         hashSection?: () => string | null;
         version?: () => string;
+        busy?: () => boolean;
     });
     report: (key: string, measurement: RecordMeasurement) => void;
     setWindow: (width: number, height: number) => void;

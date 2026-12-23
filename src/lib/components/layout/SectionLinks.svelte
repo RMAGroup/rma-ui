@@ -1,6 +1,7 @@
 <script lang="ts">
   import Link from '$lib/components/elements/Link.svelte';
   import SectionMarks from '$lib/components/layout/SectionMarks.svelte';
+  import { keepSelectedInView } from '$lib/views/keepSelectedInView';
   import type { SectionLinkView } from '$lib/views/sectionLinkView';
 
   // WHY: the record page's map, fixed under its header: each section with its count and a mark
@@ -15,7 +16,7 @@
   let { links, activeId, onselect }: Props = $props();
 </script>
 
-<nav class="section-links">
+<nav class="section-links" use:keepSelectedInView={{ activeId, links }}>
   {#each links as link (link.id)}
     <Link
       href={link.href}

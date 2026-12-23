@@ -8,6 +8,13 @@ const RESIZE_SETTLE_MS = 150;
 /** WHY: the next record of a kind opens in the layout the last one settled on, so the page does not swap on every visit. */
 const lastLayoutOfKind = new Map<string, RecordLayout>();
 
+/** WHY: a panel or a confirm that is open, or a field being typed in, on the record. */
+function isReaderBusy(): boolean {
+  if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return false;
+  if (document.querySelector('.slide-out-panel, .record-body .inline-confirm')) return true;
+  return !!document.activeElement?.closest?.('.record-body :is(input, textarea, select, [contenteditable])');
+}
+
 interface KnownMeasurement extends RecordMeasurement {
   record: string;
   windowHeight: number;
@@ -24,6 +31,8 @@ export class RecordLayoutOrchestrator {
   private width = $state(0);
   private height = $state(0);
   private known: KnownMeasurement | null = null;
+  private decidedRecord: string | null = null;
+  private readonly busy: () => boolean;
   private scrolledFor = '';
 
   /** WHY: names the record once everything the page needs has loaded; null while it is still coming or the page is left. */
@@ -41,15 +50,17 @@ export class RecordLayoutOrchestrator {
   readonly pendingKey = $derived(this.key !== null && this.key !== this.decidedKey ? this.key : null);
   readonly settled = $derived(this.key !== null && this.key === this.decidedKey);
   readonly settledKey = $derived(this.settled ? this.key : null);
-  /** WHY: while a choice is pending the sections are drawn on one page to be measured. */
+  /** WHY: while a choice is pending the sections are drawn on one page to be measured. One of the two is always
+   *  true: a record is never left without its sections while a choice is waited for. */
   readonly showAllSections = $derived(this.layout === 'one-page' || this.pendingKey !== null);
   readonly showTabs = $derived(!this.showAllSections);
 
   constructor(
     private readonly kind: string,
     private readonly signature: () => string | null,
-    options: { hashSection?: () => string | null; version?: () => string } = {},
+    options: { hashSection?: () => string | null; version?: () => string; busy?: () => boolean } = {},
   ) {
+    this.busy = options.busy ?? isReaderBusy;
     this.hashSection = options.hashSection ?? (() => null);
     this.version = options.version ?? (() => '');
     this.layout = lastLayoutOfKind.get(kind) ?? 'tabs';
@@ -82,9 +93,13 @@ export class RecordLayoutOrchestrator {
   };
 
   private decide(key: string, measurement: RecordMeasurement): void {
-    this.layout = decideRecordLayout(this.layout, measurement);
+    const chosen = decideRecordLayout(this.layout, measurement);
+    // WHY: a late answer or a resize never changes the layout under someone who has something open on the record.
+    const hold = this.decidedRecord === this.record && this.busy();
+    this.layout = hold ? this.layout : chosen;
     lastLayoutOfKind.set(this.kind, this.layout);
     this.decidedKey = key;
+    this.decidedRecord = this.record;
   }
 
   /** WHY: a taller or shorter window on tabs that still cannot hold the sections needs no measuring, so the open tab
