@@ -5378,6 +5378,36 @@ button.command-panel__header-button:hover:not(:disabled) {
   color: var(--textColor);
 }
 
+.detail-header__code {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* WHY: the title row aligns on the text baseline, and an inline-flex box whose icon takes part in
+   baseline alignment reports the icon's bottom edge instead, lifting the code and the status about
+   1.5px. The icon sits out of it, centred on the text. */
+.detail-header__title-row > .status-mark {
+  align-items: baseline;
+}
+
+.detail-header__code svg,
+.detail-header__title-row > .status-mark .status-mark__shape {
+  align-self: center;
+  margin-top: 0;
+}
+
+.detail-header__code-link {
+  color: inherit;
+}
+
+.detail-header__code-link:hover {
+  color: var(--primary);
+}
+
 /* WHY: the header never scrolls, so a long line stops at three lines (two on a phone) and a More / Less
    button opens the rest. */
 .detail-header__description {
@@ -8317,4 +8347,156 @@ button.role-badge-toggle.role-badge-toggle--selected:not(:disabled):hover {
   .detail-layout--evidence-first .detail-layout__evidence {
     order: -1;
   }
+}
+
+/* WHY: a record page's section holds its islands with the page's gap, and lands below the top edge when a
+   link scrolls to it. */
+.record-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--panel-gap);
+  /* WHY: a RecordSection is a <section>, and the global `section` rule's 1rem block margins stacked on the
+     layout's gap put 32px between sections. */
+  margin: 0;
+  min-width: 0;
+  scroll-margin-top: var(--space-sm);
+}
+/* WHY: at most two columns, each at least 420px, so short Panels pair up on a laptop and stack on a phone.
+   A Panel alone in its section, or marked wide, keeps the whole row. */
+.detail-layout--paired .record-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(26.25rem, (100% - var(--panel-gap)) / 2)), 1fr));
+}
+.detail-layout--paired .record-section > :only-child,
+.detail-layout--paired .record-section > .panel--wide {
+  grid-column: 1 / -1;
+}
+/* WHY: fixed under the record header, outside the page scroller, so the map of the page never scrolls away;
+   it scrolls sideways on its own when the sections do not fit. */
+.section-links {
+  flex: none;
+  display: flex;
+  gap: var(--space-xs);
+  overflow-x: auto;
+  padding-block: 0 var(--space-xs);
+  background: var(--background);
+  border-bottom: var(--line);
+}
+.section-links__item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  flex: none;
+  height: 24px;
+  padding: 0 var(--space-sm);
+  line-height: 24px;
+  border-radius: var(--borderRadius);
+  color: var(--text-strong);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.section-links__item:hover {
+  background: var(--surface-subtle);
+}
+.section-links__item--active {
+  background: var(--primary-tint-bg);
+  color: var(--primary);
+}
+/* WHY: an empty section stays in the map, greyed: "Instructions 0" is an answer too. */
+.section-links__item--empty:not(.section-links__item--active) {
+  color: var(--text-muted);
+}
+.section-links__missing {
+  color: var(--warning);
+  font-weight: 700;
+}
+/* WHY: while the sections fit above the fold they share one page, each under its name, in place of tabs. */
+.record-sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+.record-sections__line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  min-width: 0;
+  scroll-margin-top: var(--space-sm);
+}
+.record-sections__none {
+  color: var(--text-muted);
+}
+.record-sections__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+  scroll-margin-top: var(--space-sm);
+}
+.record-sections__name {
+  margin: 0;
+  font-size: var(--font-size-large);
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.record-sections__name .md-count {
+  margin-left: 0.5em;
+  font-weight: normal;
+}
+/* WHY: the facts staff glance at on every visit stay on screen while the tabs under them change; on a
+   phone the panel folds to its one summary line until it is opened. */
+.record-overview {
+  flex: none;
+  padding-bottom: var(--space-sm);
+  background: var(--background);
+}
+.record-overview > .record-overview__fold {
+  display: none;
+}
+@media (max-width: 640px) {
+  .record-overview > .record-overview__fold {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    gap: var(--space-xs);
+    color: var(--text-muted);
+  }
+  .record-overview:not(.record-overview--open) > .panel {
+    display: none;
+  }
+}
+/* WHY: on a short window a pinned overview leaves the tab a strip; there the record page scrolls as one,
+   the overview scrolls away and the tabs pin at the top. */
+@media (min-width: 641px) and (max-height: 800px) {
+  .view-container:has(.section-links) {
+    display: block;
+    overflow-y: auto;
+  }
+  .view-container:has(.section-links) .view-scroll {
+    overflow: visible;
+  }
+  .view-container:has(.section-links) .section-links {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+  }
+}
+
+/* WHY: an untitled panel's icons float in its top right corner, so they take no row; a grid or table beside
+   them is a block of its own and narrows to make room instead of running under them. The layer of their
+   own keeps the body that follows from painting over them and taking their clicks. */
+.panel--tools-only > .panel-head {
+  float: right;
+  position: relative;
+  z-index: 1;
+  margin: 0 0 0 var(--space-sm);
+  padding: 0;
+  border: 0;
+  min-height: 0;
+}
+.panel--tools-only > .panel-head > .panel-head__lead {
+  display: none;
+}
+.panel--tools-only > .dt-in-panel {
+  overflow-x: auto;
 }
