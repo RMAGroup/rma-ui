@@ -1,7 +1,7 @@
 <script module lang="ts">
   // WHY: icons are never inlined at call sites: add a name to IconName and a branch below. Paths are
   // 24×24 strokes in currentColor, so colour and size come from the context.
-  export type IconName = 'lock' | 'pin' | 'pin-off' | 'trash' | 'clock' | 'help-circle' | 'eye' | 'download' | 'open' | 'file-x' | 'undo' | 'users' | 'user' | 'arrow-left' | 'chevrons-left' | 'chevrons-right' | 'pencil' | 'chevron-right' | 'chevron-down' | 'copy' | 'check' | 'receipt' | 'list' | 'building' | 'file' | 'file-text' | 'link' | 'landmark' | 'credit-card' | 'mail' | 'truck' | 'plane' | 'ship' | 'train' | 'package';
+  export type IconName = 'lock' | 'pin' | 'pin-off' | 'trash' | 'clock' | 'help-circle' | 'eye' | 'download' | 'upload' | 'open' | 'file-x' | 'undo' | 'users' | 'user' | 'arrow-left' | 'chevrons-left' | 'chevrons-right' | 'pencil' | 'chevron-right' | 'chevron-down' | 'copy' | 'check' | 'receipt' | 'list' | 'building' | 'file' | 'file-text' | 'link' | 'landmark' | 'credit-card' | 'mail' | 'truck' | 'plane' | 'ship' | 'train' | 'package';
 </script>
 
 <script lang="ts">
@@ -74,6 +74,10 @@
   {:else if name === 'download'}
     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
     <polyline points="7 10 12 15 17 10" />
+    <line x1="12" y1="3" x2="12" y2="15" />
+  {:else if name === 'upload'}
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <polyline points="17 8 12 3 7 8" />
     <line x1="12" y1="3" x2="12" y2="15" />
   {:else if name === 'open'}
     <path d="M14 3h7v7" />
