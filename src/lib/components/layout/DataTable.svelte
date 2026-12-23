@@ -139,6 +139,9 @@
     loading?: boolean;
     cell?: Snippet<[column: DataTableColumn<T>, value: unknown, row: T]>;
     actions?: Snippet<[row: T]>;
+    /** WHY: for a table whose rows people come to open: the buttons stay in view when the table is
+     *  wider than its panel. */
+    actionsFirst?: boolean;
     /** WHY: DataTable holds no expanded-row state: which row is expanded can gate a domain action,
      *  so the host derives `isExpanded` and passes it with `detail`. */
     detail?: Snippet<[row: T]>;
@@ -193,6 +196,7 @@
     loading = false,
     cell,
     actions,
+    actionsFirst = false,
     detail,
     isExpanded,
     caption,
@@ -375,6 +379,10 @@
   }
 </script>
 
+{#snippet actionsCell(row: T)}
+  {#if actions}<td class="dt-actions">{@render actions(row)}</td>{/if}
+{/snippet}
+
 {#snippet tableMarkup()}
 <table class={['data-table', layout.groups && 'dt-has-groups', isWaiting && 'dt-waiting']}>
   <DataTableHeader
@@ -384,6 +392,7 @@
     {sortDir}
     {isSortable}
     hasActions={!!actions}
+    {actionsFirst}
     {hasToggleableColumns}
     hiddenColumns={hiddenNow}
     selectAll={selection ? { checked: selection.allOf(selectableIds), onchange: (on: boolean) => selection.setAll(selectableIds, on) } : undefined}
@@ -416,10 +425,11 @@
               />
             </td>
           {/if}
+          {#if actionsFirst}{@render actionsCell(row)}{/if}
           {#each visibleColumns as col (colId(col))}
             <DataTableCell {col} {row} {cell} place={layout.places.get(colId(col))} />
           {/each}
-          {#if actions}<td class="dt-actions">{@render actions(row)}</td>{/if}
+          {#if !actionsFirst}{@render actionsCell(row)}{/if}
           {#if hasToggleableColumns}<td class="column-toggle-td"></td>{/if}
         </tr>
         {#if detail && isExpanded?.(row)}

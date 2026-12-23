@@ -14,6 +14,7 @@
     sortDir: SortDir;
     isSortable: (col: DataTableColumn<T>) => boolean;
     hasActions: boolean;
+    actionsFirst: boolean;
     hasToggleableColumns: boolean;
     hiddenColumns: Set<string>;
     gearCell?: HTMLElement;
@@ -29,6 +30,7 @@
     sortDir,
     isSortable,
     hasActions,
+    actionsFirst,
     hasToggleableColumns,
     hiddenColumns,
     gearCell = $bindable(),
@@ -49,10 +51,11 @@
 {#snippet groupRow(groups: GroupSpan[])}
   <tr class="dt-group-row">
     {#if selectAll}<th></th>{/if}
+    {#if hasActions && actionsFirst}<th></th>{/if}
     {#each groups as span (span.key)}
       <th colspan={span.colspan} class={groupHeadClass(span, layout.groupStarts)}>{span.label ?? ''}</th>
     {/each}
-    {#if hasActions}<th></th>{/if}
+    {#if hasActions && !actionsFirst}<th></th>{/if}
     {#if hasToggleableColumns}<th></th>{/if}
   </tr>
 {/snippet}
@@ -64,10 +67,11 @@
         <Checkbox checked={selectAll.checked} ariaLabel="Select every row" onchange={selectAll.onchange} />
       </th>
     {/if}
+    {#if hasActions && actionsFirst}<th aria-hidden="true"></th>{/if}
     {#each visibleColumns as col (colId(col))}
       {@render columnHead(col)}
     {/each}
-    {#if hasActions}<th aria-hidden="true"></th>{/if}
+    {#if hasActions && !actionsFirst}<th aria-hidden="true"></th>{/if}
     {#if hasToggleableColumns}{@render gear()}{/if}
   </tr>
 {/snippet}

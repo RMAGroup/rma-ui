@@ -8,6 +8,7 @@ declare function $$render<T extends object>(): {
         sortDir: SortDir;
         isSortable: (col: DataTableColumn<T>) => boolean;
         hasActions: boolean;
+        actionsFirst: boolean;
         hasToggleableColumns: boolean;
         hiddenColumns: Set<string>;
         gearCell?: HTMLElement;

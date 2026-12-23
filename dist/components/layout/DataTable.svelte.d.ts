@@ -130,6 +130,9 @@ declare function $$render<T extends object>(): {
         loading?: boolean;
         cell?: Snippet<[column: DataTableColumn<T>, value: unknown, row: T]>;
         actions?: Snippet<[row: T]>;
+        /** WHY: for a table whose rows people come to open: the buttons stay in view when the table is
+         *  wider than its panel. */
+        actionsFirst?: boolean;
         /** WHY: DataTable holds no expanded-row state: which row is expanded can gate a domain action,
          *  so the host derives `isExpanded` and passes it with `detail`. */
         detail?: Snippet<[row: T]>;
