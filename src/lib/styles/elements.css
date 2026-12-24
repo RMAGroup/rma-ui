@@ -1020,307 +1020,6 @@ button.xtra-small.help-button:active:not(:disabled),
   margin: 0 0 var(--space-xs);
 }
 
-/* WHY: lane backgrounds and the elbow are absolutely placed grid items so they take no cell; one row per step
-   keeps the two lanes level. */
-.help-content .hvw-intro {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  margin-bottom: var(--space-xl);
-}
-
-.help-content .hvw-intro p {
-  margin: 0;
-}
-
-.hvw-lanes {
-  --hvw-pad: var(--space-sm);
-  --hvw-gutter: var(--space-xl);
-  --hvw-gap: var(--space-xl);
-  --hvw-line: var(--border-hover);
-  --hvw-line-top: 1.1rem;
-  position: relative;
-  display: grid;
-  grid-template-columns: var(--hvw-pad) minmax(0, 1fr) var(--hvw-pad) var(--hvw-gutter) var(--hvw-pad) minmax(0, 1fr) var(--hvw-pad);
-  grid-template-rows: repeat(9, auto);
-  row-gap: var(--hvw-gap);
-  padding-block: var(--space-lg);
-}
-
-.hvw-lane-bg {
-  position: absolute;
-  grid-row: 1 / span 9;
-  top: calc(-1 * var(--space-lg));
-  bottom: calc(-1 * var(--space-lg));
-  left: 0;
-  right: 0;
-  background: var(--surface-subtle);
-  border-radius: var(--card-border-radius);
-}
-
-.hvw-lane-bg--left {
-  grid-column: 1 / span 3;
-}
-
-.hvw-lane-bg--right {
-  grid-column: 5 / span 3;
-}
-
-.hvw-cell {
-  min-width: 0;
-}
-
-.hvw-cell--left {
-  grid-column: 2;
-}
-
-.hvw-cell--right {
-  grid-column: 6;
-}
-
-.hvw-lane-heading {
-  margin-bottom: calc(-1 * var(--space-sm));
-}
-
-.hvw-lane-heading__title {
-  font-weight: 600;
-}
-
-.hvw-lane-heading__request {
-  font-size: var(--font-size-small);
-  color: var(--text-muted);
-}
-
-.hvw-step {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-xs);
-}
-
-.hvw-step > .hvw-card,
-.hvw-step > .hvw-action {
-  align-self: stretch;
-  flex: 1; /* WHY: fills the cell, so the connector below starts at the card's own bottom edge */
-}
-
-.hvw-step::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  height: var(--hvw-gap);
-  border-left: 2px solid var(--hvw-line);
-  transform: translateX(-1px);
-}
-
-.hvw-step--arrow::after {
-  height: calc(var(--hvw-gap) - 5px);
-}
-
-.hvw-step--arrow::before {
-  content: '';
-  position: absolute;
-  top: calc(100% + var(--hvw-gap) - 6px);
-  left: 50%;
-  transform: translateX(-50%);
-  border-top: 6px solid var(--hvw-line);
-  border-left: 4px solid transparent;
-  border-right: 4px solid transparent;
-}
-
-.hvw-where {
-  flex: 1; /* WHY: a caption is the last thing in its step: it fills the cell and sits on the connector */
-  display: flex;
-  align-items: flex-end;
-  font-size: var(--font-size-small);
-  color: var(--text-muted);
-  text-align: center;
-}
-
-.hvw-action {
-  padding: var(--space-sm) var(--space-md);
-  text-align: center;
-  background: var(--surface-inset);
-  border-radius: var(--card-border-radius);
-}
-
-.hvw-card {
-  padding: var(--space-sm) var(--space-md);
-  background: var(--cardBg);
-  border: var(--line);
-  border-radius: var(--card-border-radius);
-}
-
-.hvw-card__meaning,
-.hvw-card__list {
-  margin: 0;
-}
-
-.hvw-card__meaning {
-  color: var(--text-muted);
-}
-
-.hvw-note {
-  color: var(--text-muted);
-}
-
-/* WHY: a long status word wraps inside the card, so it never runs under a neighbour. */
-.hvw-card .status-mark {
-  white-space: normal;
-}
-
-.hvw-card__or {
-  margin: 0 0 0 19px; /* WHY: under the words: the 12px mark plus its 7px gap */
-  color: var(--text-muted);
-  font-size: var(--font-size-small);
-}
-
-.hvw-card__list {
-  padding-left: var(--space-xl);
-}
-
-.hvw-card__strong {
-  font-weight: 600;
-  color: var(--textColor);
-}
-
-.hvw-emphasis {
-  font-weight: 600;
-  color: var(--primary);
-}
-
-.hvw-join {
-  position: absolute;
-  pointer-events: none;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  right: 0;
-}
-
-.hvw-join::before,
-.hvw-join::after {
-  content: '';
-  position: absolute;
-}
-
-.hvw-join--rise {
-  grid-column: 4 / span 2;
-  grid-row: 7 / span 2;
-}
-
-.hvw-join--rise::before {
-  left: calc(var(--hvw-gutter) / 2 - 1px);
-  top: calc(var(--hvw-line-top) - 1px);
-  bottom: calc(-1 * var(--hvw-gap));
-  border-left: 2px solid var(--hvw-line);
-}
-
-.hvw-join--rise::after {
-  left: calc(var(--hvw-gutter) / 2 - 1px);
-  right: 0;
-  top: calc(var(--hvw-line-top) - 1px);
-  border-top: 2px solid var(--hvw-line);
-}
-
-.hvw-join--in {
-  grid-column: 3 / span 2;
-  grid-row: 9 / span 1;
-}
-
-.hvw-join--in::before {
-  left: 0;
-  width: calc(var(--hvw-pad) + var(--hvw-gutter) / 2 + 1px);
-  top: calc(var(--hvw-line-top) - 1px);
-  border-top: 2px solid var(--hvw-line);
-}
-
-.hvw-join--in::after {
-  left: calc(var(--hvw-pad) + var(--hvw-gutter) / 2 - 1px);
-  top: 0;
-  height: var(--hvw-line-top);
-  border-left: 2px solid var(--hvw-line);
-}
-
-/* WHY: absolutely positioned: an open-ended placement would run to the grid's padding edge. */
-.hvw-join--head {
-  grid-column: 5 / span 1;
-  grid-row: 7 / span 1;
-}
-
-.hvw-join--head::after {
-  right: 0;
-  top: var(--hvw-line-top);
-  transform: translateY(-50%);
-  border-left: 6px solid var(--hvw-line);
-  border-top: 4px solid transparent;
-  border-bottom: 4px solid transparent;
-}
-
-.hvw-changes {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  margin-top: var(--space-2xl);
-}
-
-.help-content .hvw-changes__title {
-  margin: 0;
-  font-size: var(--font-size-large);
-  font-weight: 600;
-}
-
-.help-content .hvw-changes__text {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: var(--font-size-small);
-}
-
-.hvw-loop {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
-  align-items: center;
-  column-gap: var(--space-md);
-  margin-top: var(--space-lg);
-}
-
-.hvw-loop__links {
-  min-width: max-content; /* WHY: the widest button picture plus its border, never 2px short */
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
-.hvw-loop__forward,
-.hvw-loop__back {
-  position: relative;
-  width: 100%;
-  min-width: 4rem;
-  border-top: 2px solid var(--border-hover);
-}
-
-.hvw-loop__forward::after,
-.hvw-loop__back::after {
-  content: '';
-  position: absolute;
-  top: -5px;
-  border-top: 4px solid transparent;
-  border-bottom: 4px solid transparent;
-}
-
-.hvw-loop__forward::after {
-  right: -2px;
-  border-left: 6px solid var(--border-hover);
-}
-
-.hvw-loop__back::after {
-  left: -2px;
-  border-right: 6px solid var(--border-hover);
-}
-
 .placeholder-fields {
   display: flex;
   flex-wrap: wrap;
@@ -2714,6 +2413,272 @@ body:has(.harness-banner) {
 .soft-badge .status-mark,
 .soft-badge .status-mark__shape {
   color: inherit;
+}
+
+/* WHY: the map measures itself, not the window: the same map is on a full page and in a slideout. Its own
+   width is set because a container is sized without its content and would close up in a flex parent. */
+.step-map {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+  background: var(--cardBg);
+  border: var(--line-strong);
+  border-radius: var(--borderRadius);
+  overflow: hidden;
+}
+
+.step-map__paths {
+  padding: var(--space-xl) 22px;
+}
+
+/* WHY: the columns after the label are implicit, so the map takes any number of people; the width where it
+   stacks (the @container rule below) is set for three, and another number needs its own. */
+.step-map__row {
+  /* WHY: a narrower card takes the room from the lines first, so the words keep theirs. */
+  --step-map-gap: clamp(16px, 5cqi - 25px, 34px);
+  display: grid;
+  grid-template-columns: clamp(96px, 10cqi, 118px);
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  column-gap: var(--step-map-gap);
+  padding-block: 9px;
+}
+
+.step-map__heads {
+  align-items: end;
+  padding-block: 0 10px;
+  text-align: center;
+  font-size: var(--font-size-large);
+  font-weight: 600;
+}
+
+.step-map__drawing {
+  display: block;
+  width: 46px;
+  height: 46px;
+  margin: 0 auto var(--space-xs);
+}
+
+.step-map__drawing-ground {
+  fill: var(--cardBg);
+}
+
+.step-map__label {
+  align-self: center;
+  margin: 0;
+  font-size: var(--font-size-large);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.step-map__cell {
+  display: grid;
+  align-items: stretch;
+  min-width: 0;
+}
+
+/* WHY: each cell draws the line from the one before it, so no line runs behind a see-through selection tint. */
+.step-map__cell + .step-map__cell::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 1px);
+  left: calc(-1 * var(--step-map-gap));
+  width: var(--step-map-gap);
+  border-top: 2px solid var(--lineColorStrong);
+}
+
+/* WHY: where a person has nothing to do the line runs on, behind the words that say why. */
+.step-map__cell + .step-map__cell--gap::before {
+  width: calc(100% + var(--step-map-gap));
+}
+
+.step-map__step,
+.step-map__result {
+  display: flex;
+  width: 100%;
+  min-height: 66px;
+  padding: 9px var(--space-md);
+  border-radius: var(--borderRadius);
+  font-size: var(--font-size-large);
+  line-height: 1.3;
+  text-align: left;
+  white-space: normal;
+}
+
+.step-map__step {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  border: 2px solid var(--lineColorStrong);
+  font-weight: 500;
+}
+
+.step-map__step:hover {
+  border-color: var(--primary);
+}
+
+.step-map__step--picture {
+  background-color: var(--surface-inset);
+}
+
+.step-map__step--done,
+.step-map__step--done:hover {
+  border-color: var(--success);
+  background-color: var(--badge-done-bg);
+}
+
+.step-map__step--by-app {
+  border-style: dashed;
+  color: var(--text-muted);
+}
+
+.step-map__step--here,
+.step-map__step--selected,
+.step-map__step--selected:hover {
+  border-color: var(--primary);
+}
+
+/* WHY: the layer keeps the next cell's line from painting over the ring. */
+.step-map__step--selected {
+  z-index: 1;
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+.step-map__step--selected:not(.step-map__step--done) {
+  background-color: var(--primary-tint-bg);
+}
+
+/* WHY: a box with a border is this package's button, so a picture's step is a filled shape without one in
+   every state; its fill and its note say the state. */
+.step-map__step--picture,
+.step-map__step--picture:hover {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.step-map__person,
+.step-map__note {
+  font-size: var(--font-size);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.step-map__person {
+  display: none;
+}
+
+.step-map__step--done .step-map__note {
+  color: var(--badge-done-text);
+}
+
+.step-map__step--here .step-map__note {
+  color: var(--primary);
+}
+
+.step-map__gap {
+  place-self: center;
+  padding: var(--space-xs);
+  background: var(--cardBg);
+  color: var(--text-muted);
+  font-size: var(--font-size);
+  text-align: center;
+}
+
+.step-map__result {
+  align-items: center;
+  gap: 9px;
+  background: var(--background);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.step-map__result--reached {
+  background: var(--badge-done-bg);
+  color: var(--badge-done-text);
+}
+
+.step-map__tick {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+/* WHY: drawn this small, the icon's own stroke is thinner than its ring. */
+.step-map__tick svg {
+  stroke-width: 4;
+}
+
+/* WHY: a pick scrolls here (pickThenShow.ts). A page that scrolls the window does so under its fixed header,
+   which would cover the heading of a detail taller than the window. */
+.step-map__detail {
+  scroll-margin-top: calc(var(--headerHeight) + var(--panel-gap));
+  padding: var(--space-xl) 22px;
+  border-top: var(--line);
+  background: var(--background);
+  font-size: var(--font-size-large);
+}
+
+/* WHY: .view-wrap and a slideout scroll inside themselves, with no header over them. */
+:is(.view-wrap, .slide-out-panel) .step-map__detail {
+  scroll-margin-top: var(--panel-gap);
+}
+
+/* WHY: under this width a result breaks over three lines and the line's words over two, so each path becomes
+   a list of steps and each step names its person itself. */
+@container (max-width: 819px) {
+  .step-map__heads {
+    display: none;
+  }
+
+  .step-map__paths {
+    padding: var(--space-md) var(--space-lg);
+  }
+
+  .step-map__row {
+    --step-map-gap: var(--space-sm);
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-flow: row;
+    row-gap: var(--step-map-gap);
+    padding-block: var(--space-md);
+  }
+
+  .step-map__cell + .step-map__cell::before {
+    top: calc(-1 * var(--step-map-gap));
+    left: 26px;
+    width: 0;
+    height: var(--step-map-gap);
+    border-top: 0;
+    border-left: 2px solid var(--lineColorStrong);
+  }
+
+  .step-map__step,
+  .step-map__result {
+    min-height: 0;
+  }
+
+  .step-map__person {
+    display: block;
+  }
+
+  .step-map__cell + .step-map__cell--gap::before {
+    width: 0;
+    height: calc(100% + var(--step-map-gap));
+  }
+
+  .step-map__gap {
+    justify-self: start;
+    margin-left: 44px;
+  }
+
+  .step-map__detail {
+    padding: var(--space-lg);
+  }
 }
 
 /* WHY: the Stepper never stacks: a narrow window shrinks each step (flex: 1 1 0 + min-width: 0) and the title

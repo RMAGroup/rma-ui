@@ -282,6 +282,8 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { kind: 'text', fg: '--text-muted', bg: '--surface-subtle' },
   { kind: 'text', fg: '--textColor', bg: '--surface-inset' },
   { kind: 'text', fg: '--text-muted', bg: '--surface-inset' },
+  // WHY: the note on the step a StepMap picture says the reader is at.
+  { kind: 'text', fg: '--primary', bg: '--surface-inset' },
   { kind: 'text', fg: '--textColor', bg: '--surface-hover' },
   { kind: 'text', fg: '--text-muted', bg: '--surface-hover' },
   // WHY: the command palette's rows: hover (--surface-hover) and keyboard-selected (--nav-selected-bg).
@@ -496,6 +498,7 @@ export const BUTTON_LIKE_CLASSES: readonly string[] = [
   'segmented-control__option',
   'selector-trigger',
   'record-overview__fold',
+  'step-map__step',
   'tab',
   'tabs-toggle',
   'text-input-clear',
@@ -514,7 +517,11 @@ export const LIST_ROW_CLASSES: readonly string[] = [
   'bar-list__row',
   'column-chart__column',
   'pop-out-choice',
+  'step-map__step--selected', // WHY: the picked one only, so a tint on any other step is still reported
 ];
+
+// WHY: taken out of a selector before it is read, so what is left of it (`button`, `.tab`) still counts.
+const LIST_ROW_CLASS = new RegExp(`\\.(?:${LIST_ROW_CLASSES.join('|')})(?![\\w-])`, 'g');
 
 const NAMED_FOR_A_BUTTON = /(?:btn|button)/i;
 
@@ -575,7 +582,7 @@ export function findTintedButtons(css: string): TokenFinding[] {
     if (isRootSelector(rule.selector)) continue;
     const readsTint = findTokenReads(rule.body).some((r) => tints.has(r.name) || TINT_TOKEN.test(r.name)) || COLOUR_MIX_TINT.test(rule.body);
     if (!readsTint) continue;
-    const buttons = rule.selector.split(',').filter((s) => BUTTON_SELECTOR.test(styledCompound(s)));
+    const buttons = rule.selector.split(',').filter((s) => BUTTON_SELECTOR.test(styledCompound(s).replace(LIST_ROW_CLASS, '')));
     if (buttons.length === 0) continue;
     out.push({
       line: rule.line,
