@@ -3,6 +3,7 @@
 // dropdown), so each reads "what you would get if you chose this". Rows are never paged: the table
 // draws the newest LIST_ROW_CAP, so counts, options and Download stay true. This half has no runes,
 // DOM or router so every rule is unit tested; the design is in .claude/skills/filtering-views.
+import { countNumbers } from '$lib/reactiveQueryHandlers/listCount';
 import type { MarkKind } from '$lib/util/statusMarks';
 import { formatNumber } from '$lib/util/formatNumber';
 
@@ -252,14 +253,10 @@ export interface CountFigure {
   singular: boolean;
 }
 
-/**
- * WHY: the cap wins over narrowing: "500 of 3,894" when more rows match than the table draws,
- * "12 of 63" when narrower than `base` (the list with nothing narrowed), else "63".
- */
 export function countFigure(matching: number, base: number, cap: number = LIST_ROW_CAP): CountFigure {
-  if (matching > cap) return { text: `${formatNumber(cap)} of ${formatNumber(matching)}`, singular: false };
-  if (matching < base) return { text: `${formatNumber(matching)} of ${formatNumber(base)}`, singular: false };
-  return { text: formatNumber(matching), singular: matching === 1 };
+  const { shown, total } = countNumbers(matching, base, cap);
+  if (shown < total) return { text: `${formatNumber(shown)} of ${formatNumber(total)}`, singular: false };
+  return { text: formatNumber(total), singular: total === 1 };
 }
 
 export interface ListNoun {

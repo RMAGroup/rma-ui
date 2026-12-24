@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import Button from '../elements/Button.svelte';
+  import Count from '../elements/Count.svelte';
   import Combobox from '../elements/Combobox.svelte';
   import DayRangeInput from '../elements/DayRangeInput.svelte';
   import StatusText from '../elements/StatusText.svelte';
@@ -122,7 +123,7 @@
 
 {#snippet countOrProblem()}
   <span class={['submit-filter__count', submit.problem && 'submit-filter__count--problem']} role="status" data-testid={`${testid}-count`}>
-    {submit.problem || filter.countText}
+    {#if submit.problem}{submit.problem}{:else if filter.count}<Count value={filter.count.shown} total={filter.count.total} noun={filter.count.noun?.one} plural={filter.count.noun?.many} />{/if}
   </span>
 {/snippet}
 

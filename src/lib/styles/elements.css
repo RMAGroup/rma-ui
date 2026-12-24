@@ -2207,7 +2207,8 @@ button.copy-button--inline.copy-button--copied {
 }
 
 .metric-inline--accent {
-  color: var(--primary); 
+  color: var(--figure);
+  font-weight: normal;
 }
 
 .metric-inline--attention-on {
@@ -5747,10 +5748,20 @@ button.filter-bar__close-button:hover {
 }
 
 .filter-bar__count,
-.submit-filter__count {
+.submit-filter__count,
+.list-count {
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* WHY: the widest count lies hidden under the real one, so the text box after it stays put while a person types. */
+.filter-bar__count {
+  display: inline-grid;
+}
+
+.filter-bar__count > * {
+  grid-area: 1 / 1;
 }
 
 .filter-bar__count--resting,
@@ -5803,11 +5814,14 @@ button.filter-bar__close-button:hover {
 }
 
 /* WHY: the box is sized for what people type, not for its placeholder: the placeholder ends in an
-   ellipsis and shows whole as the box's tooltip, so the columns and dropdowns keep the width. */
+   ellipsis and shows whole as the box's tooltip, so the columns and dropdowns keep the width. On a
+   tight bar it gives up 2rem before a dropdown folds: a width, as the group around it is sized
+   without regard to a flex-basis. */
 .filter-bar .text-input-clearable {
-  flex: 0 1 12rem;
-  width: 12rem;
+  flex: 1 1 auto;
+  width: 10rem;
   min-width: 9rem;
+  max-width: 12rem;
 }
 
 .filter-bar .text-input-clearable .text-input-field {
@@ -6169,7 +6183,6 @@ button.filter-bar__close-button:hover {
 }
 
 .view-toolbar .md-count {
-  color: var(--textColor);
   white-space: nowrap;
   flex-shrink: 0;
 }

@@ -70,10 +70,9 @@ export const COMPONENT_CLASS_OWNERS: readonly ClassOwner[] = [
     classes: ['view-toolbar--single-row'],
   },
   {
-    // WHY: `md-count` itself is hand-written by other pages, so only the noun is owned.
     component: 'Count',
     path: 'src/lib/components/elements/Count.svelte',
-    classes: ['md-count__noun'],
+    classes: ['list-count'],
   },
   {
     // WHY: `metric-inline` is not listed: pages write it by hand (KNOWN_CROSS_FILE_REPEATS).

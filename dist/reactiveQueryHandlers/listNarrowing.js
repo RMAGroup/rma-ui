@@ -1,3 +1,9 @@
+// INVARIANT(listNarrowing.test.ts): every count follows the other controls but ignores its own
+// dimension (a stage's count ignores the pressed stage, a tick's its tick, a dropdown's its
+// dropdown), so each reads "what you would get if you chose this". Rows are never paged: the table
+// draws the newest LIST_ROW_CAP, so counts, options and Download stay true. This half has no runes,
+// DOM or router so every rule is unit tested; the design is in .claude/skills/filtering-views.
+import { countNumbers } from './listCount';
 import { formatNumber } from '../util/formatNumber';
 /** WHY: more rows are kept, counted and downloaded; a list is never paged. */
 export const LIST_ROW_CAP = 500;
@@ -129,16 +135,11 @@ function facetView(def, all, counts, chosen) {
         })),
     };
 }
-/**
- * WHY: the cap wins over narrowing: "500 of 3,894" when more rows match than the table draws,
- * "12 of 63" when narrower than `base` (the list with nothing narrowed), else "63".
- */
 export function countFigure(matching, base, cap = LIST_ROW_CAP) {
-    if (matching > cap)
-        return { text: `${formatNumber(cap)} of ${formatNumber(matching)}`, singular: false };
-    if (matching < base)
-        return { text: `${formatNumber(matching)} of ${formatNumber(base)}`, singular: false };
-    return { text: formatNumber(matching), singular: matching === 1 };
+    const { shown, total } = countNumbers(matching, base, cap);
+    if (shown < total)
+        return { text: `${formatNumber(shown)} of ${formatNumber(total)}`, singular: false };
+    return { text: formatNumber(total), singular: total === 1 };
 }
 export function countLabel(figure, noun) {
     return `${figure.text} ${figure.singular ? noun.one : noun.many}`;

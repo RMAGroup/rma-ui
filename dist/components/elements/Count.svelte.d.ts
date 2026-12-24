@@ -1,8 +1,8 @@
 interface Props {
     value: number;
-    noun: string;
-    plural?: string;
     total?: number;
+    noun?: string;
+    plural?: string;
     testid?: string;
     title?: string;
 }

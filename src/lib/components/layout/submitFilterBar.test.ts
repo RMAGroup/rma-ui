@@ -23,7 +23,7 @@ const submitFilter = (over: Partial<SubmitFilterView> = {}): SubmitFilterView =>
 
 function barOf(submit: SubmitFilterView | undefined, isNarrowed = true): string {
   const list = {
-    text: '', countText: 'Showing 2 of 9 papers', isNarrowed, countReserve: '', facetViews: [], canDownload: true,
+    text: '', count: { shown: 2, total: 9, noun: { one: 'paper', many: 'papers' } }, isNarrowed, countReserve: null, facetViews: [], canDownload: true,
     downloadTitle: 'Download', downloadError: '', emptyMessage: undefined, setFacet: nothing, clear: nothing,
     rows: [], ready: true, loading: false, useSort: nothing, sortBy: nothing, downloadAll: nothing, submitFilter: submit,
   };

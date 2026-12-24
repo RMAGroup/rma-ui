@@ -76,6 +76,7 @@ export interface DataTableColumn<Row extends object> extends AppDataTableColumn<
 import { type Snippet } from 'svelte';
 import type { HTMLAttributes } from 'svelte/elements';
 import { type SortDir } from '../../views/dataTableColumn';
+import type { ListNoun } from '../../reactiveQueryHandlers/listNarrowing';
 import type { TableSource } from '../../views/tableFilterView';
 import type { RowSelection } from '../../util/rowSelection.svelte';
 declare function $$render<T extends object>(): {
@@ -115,6 +116,11 @@ declare function $$render<T extends object>(): {
         /** WHY: the list failed to load, so "No rows" under its error would be untrue; an action's error keeps it. */
         loadFailed?: boolean;
         subtitle?: string;
+        /** WHY: what the rows are ("customer", "customers"): the bar then always counts them. Left out on a
+         *  fixed list, whose size tells nobody anything. A `list` counts its own rows. */
+        noun?: ListNoun;
+        /** WHY: how many there are when the server sent only the first of them. */
+        total?: number;
         /** WHY: the table fills a side panel, so its bar is the panel's header and closes it. */
         onclose?: () => void;
         /** WHY: the list's handler owns the box, the choices, the sort and Download (a list too big for

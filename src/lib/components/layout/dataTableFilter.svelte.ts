@@ -1,11 +1,20 @@
 import { ListNarrowing } from '$lib/reactiveQueryHandlers/listNarrowing.svelte';
-import { formatNumber } from '$lib/util/formatNumber';
 import { saveXlsx } from '$lib/util/xlsxFile';
 import type { DataTableColumn } from './DataTable.svelte';
 import { tableFileName, tableNarrowingConfig, tableSheet } from '$lib/views/dataTableCells';
+import { countNumbers, widestCount, type ListCount } from '$lib/reactiveQueryHandlers/listCount';
 import type { TableFilterView } from '$lib/views/tableFilterView';
+import type { ListNoun } from '$lib/reactiveQueryHandlers/listNarrowing';
 
 const ROWS = { one: 'row', many: 'rows' };
+
+/** WHY: what the table knows about its rows: their noun, how many there are beyond `rows`, how many it draws. */
+export interface RowCounting {
+  noun?: ListNoun;
+  total?: number;
+  maxRows?: number;
+  unread: boolean;
+}
 
 // WHY: the box narrows the rows the table already holds, on every keystroke, with no server call.
 // Like a list page's narrowing it is not remembered: a fresh visit shows every row.
@@ -15,6 +24,7 @@ export class DataTableFilter<T extends object> implements TableFilterView {
     columns: () => DataTableColumn<T>[],
     private readonly visible: () => DataTableColumn<T>[],
     private readonly name: () => string,
+    private readonly counting: () => RowCounting,
   ) {
     this.narrowing = new ListNarrowing<T>(rows, tableNarrowingConfig(columns, visible), ROWS, Number.MAX_SAFE_INTEGER);
   }
@@ -23,12 +33,17 @@ export class DataTableFilter<T extends object> implements TableFilterView {
   downloading = $state(false);
   downloadError = $state('');
 
-  /** WHY: Autoline's habit: the count appears only while it says something the rows do not. */
-  countText = $derived.by(() =>
-    this.narrowing.isNarrowed ? `${formatNumber(this.narrowing.matching.length)} of ${formatNumber(this.rows().length)}` : '',
-  );
+  private whole = $derived.by(() => Math.max(this.counting().total ?? 0, this.rows().length));
+  private cap = $derived.by(() => this.counting().maxRows ?? Number.MAX_SAFE_INTEGER);
 
-  countReserve = $derived.by(() => `${formatNumber(this.rows().length)} of ${formatNumber(this.rows().length)}`);
+  /** WHY: a fixed list (settings) names no noun, and its size tells nobody anything until it is narrowed. */
+  count = $derived.by((): ListCount | null => {
+    const { noun, unread } = this.counting();
+    if (unread || (!noun && !this.narrowing.isNarrowed)) return null;
+    return { ...countNumbers(this.narrowing.matching.length, this.whole, this.cap), noun };
+  });
+
+  countReserve = $derived.by((): ListCount => widestCount(this.whole, this.cap, this.counting().noun));
 
   canDownload = $derived.by(() => !this.downloading && this.narrowing.matching.length > 0);
 

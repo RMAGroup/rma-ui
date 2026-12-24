@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import Count from '$lib/components/elements/Count.svelte';
   import Button from '$lib/components/elements/Button.svelte';
   import Checkbox from '$lib/components/elements/Checkbox.svelte';
   import Combobox from '$lib/components/elements/Combobox.svelte';
@@ -15,6 +16,8 @@
   import { choicesOnBar, foldLabel, offeredFacets, withWrap, wrapsOntoTwoLines, type WrapWidths } from './filterBar';
   import { ANY_DAYS, CHOSEN_DAYS, dayChoiceItems, dayChoiceOf, dayPresets } from './dayPresets';
   import type { FacetView, TickCount } from '$lib/reactiveQueryHandlers/listNarrowing';
+  import { formatNumber } from '$lib/util/formatNumber';
+  import type { ListCount } from '$lib/reactiveQueryHandlers/listCount';
   import type { TableFilterView } from '$lib/views/tableFilterView';
 
   // WHY: title, count, box, then the dropdowns, from the left, so the eye lands on the box; Reset and
@@ -79,6 +82,9 @@
     const boxes = [...bar.querySelectorAll(LINE_ITEMS)].map((el) => el.getBoundingClientRect());
     if (wrapsOntoTwoLines(boxes)) wrapSeen = withWrap(wrapSeen, foldKey, shown, barWidth);
   });
+
+  // WHY: always both numbers, as "30 changes" becomes "12 of 30 changes" on the first key typed.
+  const reserveText = ({ shown, total, noun }: ListCount): string => `${formatNumber(shown)} of ${formatNumber(total)} ${noun?.many ?? ''}`.trim();
 
   function chooseDays(choice: string | null): void {
     if (!filter.setDays) return;
@@ -145,9 +151,16 @@
 {/if}
 
 {#snippet count()}
-  <span class={['filter-bar__count', !filter.countText && 'filter-bar__count--resting']} data-testid={`${testid}-count`}>
-    {filter.countText || filter.countReserve}
-  </span>
+  {#if filter.countNote}
+    <span class={['filter-bar__count', !filter.countNote.showing && 'filter-bar__count--resting']}>{filter.countNote.text}</span>
+  {:else}
+    <span class="filter-bar__count">
+      {#if filter.countReserve}<span class="filter-bar__count--resting" aria-hidden="true">{reserveText(filter.countReserve)}</span>{/if}
+      <span data-testid={`${testid}-count`}>
+        {#if filter.count}<Count value={filter.count.shown} total={filter.count.total} noun={filter.count.noun?.one} plural={filter.count.noun?.many} />{/if}
+      </span>
+    </span>
+  {/if}
 {/snippet}
 
 {#snippet choices(list: FacetView[], tickList: TickCount[], withDays: boolean)}

@@ -1,3 +1,4 @@
+import { type ListCount } from './listCount';
 import { type FacetView, type ListNoun, type NarrowingConfig, type StageCount, type TickCount } from './listNarrowing';
 export { ALL_STAGES, LIST_ROW_CAP } from './listNarrowing';
 export type { ListNoun, NarrowingConfig } from './listNarrowing';
@@ -30,6 +31,11 @@ export declare class ListNarrowing<Row> {
     /** WHY: the width the figure reserves is taken at rest, so typing does not change it. */
     private restBase;
     total: number;
+    /** WHY: a stage outside All (Removed) is measured against its own rows: "1 of 2", not "2 of 3,893". */
+    private figureBase;
+    private figureMatching;
+    count: ListCount;
+    countReserve: ListCount;
     figure: import("./listNarrowing").CountFigure;
     countText: string;
     /** WHY: printed apart from the noun, because the figure never shrinks while the noun may be cut

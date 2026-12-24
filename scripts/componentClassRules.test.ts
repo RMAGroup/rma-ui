@@ -131,7 +131,7 @@ test('ownerOf_WithTheRealMap_ShouldListTheShippingComponentsAndTheClassesTheyAlo
   expect(ownerOf('view-toolbar--count-yields')).toBeUndefined();
   expect(ownerOf('view-toolbar--single-row')?.component).toBe('ViewToolbar');
   expect(ownerOf('view-toolbar--title-yields')).toBeUndefined();
-  expect(ownerOf('md-count__noun')?.component).toBe('Count');
+  expect(ownerOf('list-count')?.component).toBe('Count');
   expect(ownerOf('metric__label')?.component).toBe('Metric');
   expect(ownerOf('panel-chip-danger')?.component).toBe('Badge');
   expect(ownerOf('tabs-container--collapsed')?.component).toBe('Tabs');

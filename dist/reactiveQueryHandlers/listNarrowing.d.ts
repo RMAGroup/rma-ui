@@ -122,10 +122,6 @@ export interface CountFigure {
     text: string;
     singular: boolean;
 }
-/**
- * WHY: the cap wins over narrowing: "500 of 3,894" when more rows match than the table draws,
- * "12 of 63" when narrower than `base` (the list with nothing narrowed), else "63".
- */
 export declare function countFigure(matching: number, base: number, cap?: number): CountFigure;
 export interface ListNoun {
     one: string;

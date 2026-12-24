@@ -1,3 +1,4 @@
+import { countNumbers, widestCount } from './listCount';
 import { formatNumber } from '../util/formatNumber';
 import { ALL_STAGES, LIST_ROW_CAP, analyze, countFigure, countLabel, downloadLabel, } from './listNarrowing';
 export { ALL_STAGES, LIST_ROW_CAP } from './listNarrowing';
@@ -46,12 +47,15 @@ export class ListNarrowing {
     /** WHY: the width the figure reserves is taken at rest, so typing does not change it. */
     restBase = $derived(this.serverTotal ?? this.analysis.baseCount);
     total = $derived(this.serverCapped && this.serverTotal !== null ? this.serverTotal : this.matching.length);
-    figure = $derived.by(() => {
-        // WHY: a stage outside All (Removed) is measured against its own rows: "1 of 2", not "2 of 3,893".
+    /** WHY: a stage outside All (Removed) is measured against its own rows: "1 of 2", not "2 of 3,893". */
+    figureBase = $derived.by(() => {
         const pressed = this.config.stages?.items.find((s) => s.key === this.stage);
-        const base = pressed?.outsideAll ? this.analysis.stageSizes[pressed.key] : this.base;
-        return countFigure(this.serverCapped ? this.total : this.matching.length, base, this.cap);
+        return pressed?.outsideAll ? this.analysis.stageSizes[pressed.key] : this.base;
     });
+    figureMatching = $derived(this.serverCapped ? this.total : this.matching.length);
+    count = $derived.by(() => ({ ...countNumbers(this.figureMatching, this.figureBase, this.cap), noun: this.noun }));
+    countReserve = $derived.by(() => widestCount(this.restBase, this.cap, this.noun));
+    figure = $derived.by(() => countFigure(this.figureMatching, this.figureBase, this.cap));
     countText = $derived.by(() => countLabel(this.figure, this.noun));
     /** WHY: printed apart from the noun, because the figure never shrinks while the noun may be cut
      *  when the row is crowded. */

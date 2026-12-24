@@ -1,5 +1,6 @@
 import type { DataTableColumn } from '$lib/components/layout/DataTable.svelte';
 import type { FacetView, TickCount } from '$lib/reactiveQueryHandlers/listNarrowing';
+import type { ListCount } from '$lib/reactiveQueryHandlers/listCount';
 
 export interface DayRangeView {
   label: string;
@@ -35,10 +36,13 @@ export interface SubmitFilterView {
 // filtered on the server (ServerList) look and behave the same.
 export interface TableFilterView {
   text: string;
-  readonly countText: string;
-  /** WHY: Reset shows only then; a capped list has a count at rest but nothing to reset. */
+  /** WHY: null while the list loads or could not be read, so an unread list never says 0. */
+  readonly count: ListCount | null;
+  /** WHY: Reset shows only then; a list has a count at rest but nothing to reset. */
   readonly isNarrowed: boolean;
-  readonly countReserve: string;
+  readonly countReserve: ListCount | null;
+  /** WHY: a page of figures has no rows to count, so its bar says "Loading…" there; its room is kept. */
+  readonly countNote?: { text: string; showing: boolean };
   readonly facetViews: FacetView[];
   readonly canDownload: boolean;
   /** WHY: false on a list whose file would mislead (raw codes nobody reads), so the bar draws no Download. */

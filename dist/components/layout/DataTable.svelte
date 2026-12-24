@@ -82,6 +82,7 @@
   import PageScroll from './PageScroll.svelte';
   import PinnedRegion from './PinnedRegion.svelte';
   import { DataTableFilter } from './dataTableFilter.svelte';
+  import type { ListNoun } from '../../reactiveQueryHandlers/listNarrowing';
   import type { TableFilterView, TableSource } from '../../views/tableFilterView';
   import { sortRows, visibleRows } from './dataTableRows';
   import Checkbox from '../elements/Checkbox.svelte';
@@ -125,6 +126,11 @@
     /** WHY: the list failed to load, so "No rows" under its error would be untrue; an action's error keeps it. */
     loadFailed?: boolean;
     subtitle?: string;
+    /** WHY: what the rows are ("customer", "customers"): the bar then always counts them. Left out on a
+     *  fixed list, whose size tells nobody anything. A `list` counts its own rows. */
+    noun?: ListNoun;
+    /** WHY: how many there are when the server sent only the first of them. */
+    total?: number;
     /** WHY: the table fills a side panel, so its bar is the panel's header and closes it. */
     onclose?: () => void;
     /** WHY: the list's handler owns the box, the choices, the sort and Download (a list too big for
@@ -189,6 +195,8 @@
     notice,
     loadFailed = false,
     subtitle,
+    noun,
+    total,
     onclose,
     list,
     pageBody = false,
@@ -347,7 +355,9 @@
     visibleColumns.length + (selection ? 1 : 0) + (actions ? 1 : 0) + (hasToggleableColumns ? 1 : 0),
   );
 
-  const tableFilter = new DataTableFilter<T>(() => rows, () => columns, () => visibleColumns, () => name);
+  const tableFilter = new DataTableFilter<T>(() => rows, () => columns, () => visibleColumns, () => name, () => ({
+    noun, total, maxRows, unread: loading || (!!loadFailed && rows.length === 0),
+  }));
   untrack(() => list)?.useSort(initial?.key ?? null, initial?.direction === 'desc');
   untrack(() => list)?.useColumns?.(() => visibleColumns);
   const toolbar: TableFilterView = $derived(list ?? tableFilter);

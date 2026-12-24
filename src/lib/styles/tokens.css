@@ -33,7 +33,9 @@
   /* WHY: reaches text contrast on a white surface only */
   --text-disabled: var(--stone);
   --text-emphasis: var(--danger);
-  --metric-color: var(--text-muted);
+  /* WHY: darker than --primary, so a number stands out and is not taken for a link */
+  --figure: #1f4b7a;
+  --metric-color: var(--figure);
   --on-fill: #ffffff;
   --on-fill-muted: rgb(255 255 255 / 0.55);
   --fill-neutral: var(--ink);
