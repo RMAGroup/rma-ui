@@ -111,6 +111,7 @@ test('ownerOf_WithTheRealMap_ShouldListTheShippingComponentsAndTheClassesTheyAlo
     'Notice',
     'MoneyBand',
     'Stepper',
+    'StepMap',
     'DetailHeader',
     'DetailLayout',
     'FilterBar',

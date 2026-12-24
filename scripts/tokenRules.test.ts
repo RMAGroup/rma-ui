@@ -456,6 +456,14 @@ describe('findTintedButtons', () => {
     expect(findTintedButtons('.combobox-option--highlighted { background: var(--primary-tint-bg); }\n.search-dropdown__row:hover { background: var(--primary-tint-bg); }')).toEqual([]);
   });
 
+  test('findTintedButtons_WithAStepOnAMap_ShouldAllowATintOnThePickedOneOnly', () => {
+    const tinted = (selector: string) => findTintedButtons(`${selector} { background-color: var(--primary-tint-bg); }`).length;
+    expect(tinted('.step-map__step--selected:not(.step-map__step--done)')).toBe(0);
+    for (const s of ['.step-map__step', '.step-map__step:hover', '.step-map__step--done', 'button.step-map__step--selected', 'button.selector-option']) {
+      expect(tinted(s)).toBe(1);
+    }
+  });
+
   test('findTintedButtons_WithSelectorStylingANonButtonElement_ShouldAllowTint', () => {
     for (const selector of [
       '.menu-contents a.active',

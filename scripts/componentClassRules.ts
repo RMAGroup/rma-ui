@@ -190,6 +190,13 @@ export const COMPONENT_CLASS_OWNERS: readonly ClassOwner[] = [
     families: ['stepper', 'stepper-item'],
   },
   {
+    component: 'StepMap',
+    path: 'src/lib/components/elements/StepMap.svelte',
+    files: ['src/lib/components/elements/StepMapDrawing.svelte'],
+    classes: [],
+    families: ['step-map'],
+  },
+  {
     component: 'DetailHeader',
     path: 'src/lib/components/layout/DetailHeader.svelte',
     classes: [],
