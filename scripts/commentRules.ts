@@ -32,6 +32,7 @@ const EXEMPT = [
   /^<reference\b/,
   /^(?:button-size|design-colour|mutation-button|native-control|permissions-map):/,
   /^effect:\s*reviewed/,
+  /^ui-copy:\s*reviewed\s*[-–—]\s*\S/,
 ];
 
 export type Tag = 'WHY' | 'INVARIANT' | 'MUST-MATCH' | 'CONTRACT';

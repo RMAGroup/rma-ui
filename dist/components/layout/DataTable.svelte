@@ -78,10 +78,11 @@
   import { emptyColumnIds } from '../../views/dataTableCells';
   import { colId, parseSavedColumns, requiredColumnIds, restoreHiddenColumns, saveColumnChoice, showsColumnToggle, tableLayout, toggleHiddenColumn, type SavedColumns, type SortDir } from '../../views/dataTableColumn';
   import FilterBar from './FilterBar.svelte';
+  import SubmitFilterBar from './SubmitFilterBar.svelte';
   import PageScroll from './PageScroll.svelte';
   import PinnedRegion from './PinnedRegion.svelte';
   import { DataTableFilter } from './dataTableFilter.svelte';
-  import type { TableSource } from '../../views/tableFilterView';
+  import type { TableFilterView, TableSource } from '../../views/tableFilterView';
   import { sortRows, visibleRows } from './dataTableRows';
   import Checkbox from '../elements/Checkbox.svelte';
   import type { RowSelection } from '../../util/rowSelection.svelte';
@@ -348,7 +349,8 @@
 
   const tableFilter = new DataTableFilter<T>(() => rows, () => columns, () => visibleColumns, () => name);
   untrack(() => list)?.useSort(initial?.key ?? null, initial?.direction === 'desc');
-  const toolbar = $derived(list ?? tableFilter);
+  untrack(() => list)?.useColumns?.(() => visibleColumns);
+  const toolbar: TableFilterView = $derived(list ?? tableFilter);
 
   const panel = panelDownloadAround();
   // effect: reviewed - offers this table's download to its panel; the offer and its take-back never read what they write
@@ -443,7 +445,9 @@
 </table>
 {/snippet}
 
-{#if filter}
+{#if filter && toolbar.submitFilter}
+  <SubmitFilterBar filter={toolbar} submit={toolbar.submitFilter} testid={`dt-${name}`} {title} {before} {help} {trailing} {notice} {placeholder} ondownload={download} pageFilter={pageBody} />
+{:else if filter}
   <FilterBar filter={toolbar} testid={`dt-${name}`} {title} {before} {help} {trailing} {extra} {subtitle} {notice} {onclose} {placeholder} ondownload={download} pageFilter={pageBody} />
 {/if}
 

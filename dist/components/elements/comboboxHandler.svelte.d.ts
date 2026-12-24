@@ -19,6 +19,10 @@ export declare class ComboboxHandler<V> {
     readonly clearAfterSelect: boolean;
     readonly showCode: boolean;
     readonly searched: boolean;
+    /** WHY: a list people open to look through: it opens on every entry, whatever is chosen, and
+     *  narrows only once something is typed. */
+    readonly choice: boolean;
+    private typedSinceOpen;
     /** WHY: a searched list changes as the person types, so the chosen entry may not be in it. */
     knownSelectedItem: ComboboxItem<V>;
     constructor(options?: {
@@ -26,6 +30,7 @@ export declare class ComboboxHandler<V> {
         clearAfterSelect?: boolean;
         showCode?: boolean;
         searched?: boolean;
+        choice?: boolean;
     });
     private _blurTimer;
     selectedItem: ComboboxItem<V>;
@@ -33,6 +38,7 @@ export declare class ComboboxHandler<V> {
      *  a typed value with no item falls back to String(selectedValue). */
     selectedLabel: string;
     private displayText;
+    showsEveryEntry: boolean;
     filtered: ComboboxItem<V>[];
     /**
      * WHY: derived, not written, so no $effect writes back. In select mode a non-empty filter

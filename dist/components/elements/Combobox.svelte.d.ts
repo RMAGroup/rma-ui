@@ -10,6 +10,10 @@ interface Props<V> {
     showCode?: boolean;
     /** WHY: the items come matched and ranked by a server search, so they are shown as given. */
     searched?: boolean;
+    /** WHY: for a list with always one entry chosen (a filter type): it opens on every entry and has no clear button. */
+    choice?: boolean;
+    /** WHY: names the box for a screen reader and as its tooltip; the shared name "Search" says nothing beside other boxes. */
+    label?: string;
     /** WHY: the chosen entry, for its label when a searched list does not hold it. */
     selectedItem?: ComboboxItem<V> | null;
     testid?: string;

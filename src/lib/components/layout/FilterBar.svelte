@@ -8,15 +8,14 @@
   import Stack from '$lib/components/elements/Stack.svelte';
   import StatusText from '$lib/components/elements/StatusText.svelte';
   import TextInput from '$lib/components/elements/TextInput.svelte';
-  import Icon from '$lib/components/icons/Icon.svelte';
   import CommandPanel from './CommandPanel.svelte';
+  import ListDownloadButton from './ListDownloadButton.svelte';
+  import ListTitle from './ListTitle.svelte';
   import SlideoutPanel from './SlideoutPanel.svelte';
   import { choicesOnBar, foldLabel, offeredFacets, withWrap, wrapsOntoTwoLines, type WrapWidths } from './filterBar';
   import { ANY_DAYS, CHOSEN_DAYS, dayChoiceItems, dayChoiceOf, dayPresets } from './dayPresets';
   import type { FacetView, TickCount } from '$lib/reactiveQueryHandlers/listNarrowing';
   import type { TableFilterView } from '$lib/views/tableFilterView';
-  import { rmaUi } from '$lib/rmaUi';
-  import { documentTitle, listTabTitle } from '$lib/util/documentTitle';
 
   // WHY: title, count, box, then the dropdowns, from the left, so the eye lands on the box; Reset and
   // Download sit at the right edge. The count is laid out at its widest and Reset is laid out at rest,
@@ -92,11 +91,7 @@
 
 <div class={['filter-bar', title && 'filter-bar--titled']} data-testid={`${testid}-toolbar`} bind:clientWidth={barWidth} bind:clientHeight={barHeight} bind:this={bar}>
   {#if before}{@render before()}{/if}
-  {#if title && onclose}
-    <h2 class="filter-bar__title">{title}</h2>
-  {:else if title}
-    <h1 class="filter-bar__title" use:documentTitle={{ title: listTabTitle(title, rmaUi().app.title()), fallback: rmaUi().app.title() }}>{title}</h1>
-  {/if}
+  {#if title}<ListTitle {title} inPanel={!!onclose} />{/if}
   {#if help}{@render help()}{/if}
   {#if subtitle}<span class="filter-bar__subtitle">{subtitle}</span>{/if}
   {@render count()}
@@ -129,19 +124,7 @@
           filter.clear();
         }}
       >Reset</Button>
-      {#if filter.offersDownload !== false}
-        <Button
-          ungated
-          size="small"
-          iconOnly
-          testid={`${testid}-download`}
-          disabled={!filter.canDownload}
-          title={filter.downloadTitle}
-          onclick={ondownload}
-        >
-          {#snippet icon()}<Icon name="download" size={14} />{/snippet}
-        </Button>
-      {/if}
+      <ListDownloadButton {filter} testid={`${testid}-download`} {ondownload} />
       {#if trailing}{@render trailing()}{/if}
       {#if onclose}
         <!-- button-size: own-class - the close button is sized by .filter-bar__close-button, as a side panel's close -->

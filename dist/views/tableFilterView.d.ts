@@ -8,6 +8,38 @@ export interface DayRangeView {
     /** WHY: the first day after the last sends nothing, and the bar says so. */
     reversed: boolean;
 }
+/** WHY: the control beside the filter type: a list to choose from, a box to type in, or none. */
+export type SubmitFilterChoice = {
+    control: 'list';
+    label: string;
+    items: {
+        value: string;
+        label: string;
+    }[];
+} | {
+    control: 'text';
+    label: string;
+    placeholder: string;
+};
+export interface SubmitFilterView {
+    readonly types: {
+        value: string;
+        label: string;
+    }[];
+    readonly type: string;
+    readonly choice: SubmitFilterChoice | null;
+    readonly value: string;
+    readonly days: {
+        from: string;
+        to: string;
+    } | null;
+    /** WHY: takes the place of the count and turns Submit off; empty when the filter can be sent. */
+    readonly problem: string;
+    setType: (type: string) => void;
+    setValue: (value: string) => void;
+    setDays: (from: string, to: string) => void;
+    submit: () => void;
+}
 export interface TableFilterView {
     text: string;
     readonly countText: string;
@@ -29,6 +61,8 @@ export interface TableFilterView {
     readonly ticks?: TickCount[];
     setTick?: (key: string, on: boolean) => void;
     clear: () => void;
+    /** WHY: a list that sets this gets SubmitFilterBar instead of FilterBar, and offers no dropdowns or ticks. */
+    readonly submitFilter?: SubmitFilterView;
 }
 export interface TableSource<Row extends object> extends TableFilterView {
     readonly rows: readonly Row[];
@@ -36,6 +70,8 @@ export interface TableSource<Row extends object> extends TableFilterView {
     readonly loading: boolean;
     /** WHY: DataTable hands over its remembered sort before the first load, so that load already uses it. */
     useSort: (column: string | null, descending: boolean) => void;
+    /** WHY: a list whose box filters the rows it holds matches the words in the columns showing, so a hidden column never matches. */
+    useColumns?: (visible: () => DataTableColumn<Row>[]) => void;
     sortBy: (column: string | null, descending: boolean) => void;
     downloadAll: (visible: DataTableColumn<Row>[], name: string) => Promise<void> | void;
 }

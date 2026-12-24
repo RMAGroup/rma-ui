@@ -5746,7 +5746,8 @@ button.filter-bar__close-button:hover {
   min-width: 0;
 }
 
-.filter-bar__count {
+.filter-bar__count,
+.submit-filter__count {
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -5769,7 +5770,8 @@ button.filter-bar__close-button:hover {
   min-width: 0;
 }
 
-.filter-bar__end {
+.filter-bar__end,
+.submit-filter__end {
   display: flex;
   align-items: center;
   gap: var(--space-xs);
@@ -5822,6 +5824,73 @@ button.filter-bar__close-button:hover {
   flex: none;
   width: 10.5rem;
   min-width: 10.5rem;
+}
+
+/* WHY: the title has its own line, so the filters keep one line for a type, its control, two days,
+   Submit, the box and the count (SubmitFilterBar.svelte). The box alone gives way when they are tight. */
+.submit-filter {
+  flex: none;
+  display: grid;
+  gap: var(--space-xs);
+  padding-block: 0.5rem;
+  border-bottom: var(--line);
+}
+
+.submit-filter__title-line,
+.submit-filter__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+}
+
+.submit-filter .combobox-wrapper.submit-filter__type {
+  flex: none;
+  width: 11rem;
+}
+
+.submit-filter .submit-filter__value {
+  flex: none;
+  width: 13rem;
+}
+
+/* WHY: a code has no day boxes beside it, so its example has room to be read whole. */
+.submit-filter span.submit-filter__value {
+  width: 18rem;
+}
+
+.submit-filter__text {
+  flex: 1 1 7rem;
+  min-width: 7rem;
+  max-width: 14rem;
+}
+
+.submit-filter__text .text-input-clearable {
+  width: 100%;
+}
+
+.submit-filter__text .text-input-field {
+  text-overflow: ellipsis;
+}
+
+.submit-filter__count--problem {
+  color: var(--danger);
+}
+
+.day-range {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.day-range .text-input-field.day-range__day {
+  width: 8.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.day-range__to {
+  color: var(--text-muted);
 }
 
 .inline-confirm {
@@ -7046,6 +7115,25 @@ button.filter-bar__close-button:hover {
 /* WHY: indent the text so it does not run under the clear button. */
 .combobox-wrapper--has-clear .combobox-input {
   padding-right: 1.75rem;
+}
+
+/* WHY: with one entry always chosen, the arrow is what tells it from a text box. */
+.combobox-wrapper--choice::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: var(--space-sm);
+  width: 0.4rem;
+  height: 0.4rem;
+  border: solid var(--text-muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.combobox-wrapper--choice .combobox-input {
+  padding-right: 1.75rem;
+  text-overflow: ellipsis;
 }
 
 .combobox-clear {

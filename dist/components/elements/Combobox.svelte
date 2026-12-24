@@ -21,6 +21,10 @@
     showCode?: boolean;
     /** WHY: the items come matched and ranked by a server search, so they are shown as given. */
     searched?: boolean;
+    /** WHY: for a list with always one entry chosen (a filter type): it opens on every entry and has no clear button. */
+    choice?: boolean;
+    /** WHY: names the box for a screen reader and as its tooltip; the shared name "Search" says nothing beside other boxes. */
+    label?: string;
     /** WHY: the chosen entry, for its label when a searched list does not hold it. */
     selectedItem?: ComboboxItem<V> | null;
     testid?: string;
@@ -42,6 +46,8 @@
     clearAfterSelect = false,
     showCode = true,
     searched = false,
+    choice = false,
+    label,
     selectedItem = null,
     testid,
     class: extraClass,
@@ -50,8 +56,8 @@
     onfocus,
   }: Props<any> = $props();
 
-  // WHY: allowFreeText, clearAfterSelect, showCode and searched are fixed per mount, not reactive.
-  const h = new ComboboxHandler<any>({ allowFreeText, clearAfterSelect, showCode, searched });
+  // WHY: allowFreeText, clearAfterSelect, showCode, searched and choice are fixed per mount, not reactive.
+  const h = new ComboboxHandler<any>({ allowFreeText, clearAfterSelect, showCode, searched, choice });
 
   // WHY: Math.random() is safe: a presentational id for aria-controls, created once, not a key or
   // a domain id.
@@ -60,9 +66,18 @@
   $effect(() => { h.setItems(items); });
   $effect(() => { h.setSelected(value); });
   $effect(() => { h.setKnownSelectedItem(selectedItem); });
+
+  const canClear = $derived((allowFreeText ? h.inputText !== '' : h.selectedValue !== null) && !disabled && !choice);
+
+  // CONTRACT(Browser): the box keeps the focus after a choice, so a second click brings no focus
+  // event; and a click on selected text clears the selection after the click event, hence the timer.
+  function reopenWithTextSelected(input: HTMLInputElement) {
+    if (!h.open) h.handleFocus();
+    if (h.showsEveryEntry) setTimeout(() => input.select());
+  }
 </script>
 
-<div data-testid={testid} class="combobox-wrapper{extraClass ? ` ${extraClass}` : ''}{(allowFreeText ? h.inputText !== '' : h.selectedValue !== null) && !disabled ? ' combobox-wrapper--has-clear' : ''}">
+<div data-testid={testid} class="combobox-wrapper{extraClass ? ` ${extraClass}` : ''}{canClear ? ' combobox-wrapper--has-clear' : ''}{choice ? ' combobox-wrapper--choice' : ''}">
   <input
     type="text"
     role="combobox"
@@ -70,7 +85,8 @@
     value={h.inputText}
     {disabled}
     placeholder={loading ? 'Loading…' : placeholder}
-    aria-label="Search"
+    aria-label={label ?? 'Search'}
+    title={label}
     aria-autocomplete="list"
     aria-expanded={h.open}
     aria-haspopup="listbox"
@@ -80,9 +96,13 @@
       h.handleInput(e.currentTarget.value);
       oninput?.(e.currentTarget.value);
     }}
-    onfocus={() => {
+    onfocus={(e) => {
       h.handleFocus();
+      if (choice) e.currentTarget.select();
       onfocus?.();
+    }}
+    onclick={(e) => {
+      if (choice) reopenWithTextSelected(e.currentTarget);
     }}
     onblur={() => h.handleBlur(allowFreeText ? (v) => onchange?.(v) : undefined)}
     onkeydown={(e) => {
@@ -91,7 +111,7 @@
     }}
   />
 
-  {#if (allowFreeText ? h.inputText !== '' : h.selectedValue !== null) && !disabled}
+  {#if canClear}
     <button
       type="button"
       class="combobox-clear"

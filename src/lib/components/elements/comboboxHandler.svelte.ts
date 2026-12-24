@@ -34,10 +34,17 @@ export class ComboboxHandler<V> {
 
   readonly searched: boolean;
 
+  /** WHY: a list people open to look through: it opens on every entry, whatever is chosen, and
+   *  narrows only once something is typed. */
+  readonly choice: boolean;
+
+  private typedSinceOpen = $state(false);
+
   /** WHY: a searched list changes as the person types, so the chosen entry may not be in it. */
   knownSelectedItem = $state<ComboboxItem<V> | null>(null);
 
-  constructor(options?: { allowFreeText?: boolean; clearAfterSelect?: boolean; showCode?: boolean; searched?: boolean }) {
+  constructor(options?: { allowFreeText?: boolean; clearAfterSelect?: boolean; showCode?: boolean; searched?: boolean; choice?: boolean }) {
+    this.choice = options?.choice ?? false;
     this.showCode = options?.showCode ?? true;
     this.searched = options?.searched ?? false;
     this.allowFreeText = options?.allowFreeText ?? false;
@@ -68,11 +75,13 @@ export class ComboboxHandler<V> {
     return this.showCode ? plainSpaces(codeAndName(item.code, item.label)) : item.label;
   }
 
+  showsEveryEntry = $derived.by(() => this.choice && !this.typedSinceOpen);
+
   filtered = $derived.by(() => {
     const q = this.inputText.trim().toLowerCase();
     // WHY: a server search has already matched and ranked the items, on more than the label shows
     // (an alternative name, a UN/LOCODE, an email).
-    if (!q || this.searched) return this.items;
+    if (!q || this.searched || this.showsEveryEntry) return this.items;
 
     const codeFirst: ComboboxItem<V>[] = [];
     const labelRest: ComboboxItem<V>[] = [];
@@ -104,6 +113,7 @@ export class ComboboxHandler<V> {
     const len = this.filtered.length;
     if (len === 0) return -1;
     const clamped = this.highlightedIndex >= len ? -1 : this.highlightedIndex;
+    if (clamped === -1 && this.showsEveryEntry) return this.items.findIndex((it) => it.value === this.selectedValue);
 
     if (clamped === -1) {
       if (!this.allowFreeText && this.inputText.trim() !== '') {
@@ -142,9 +152,11 @@ export class ComboboxHandler<V> {
     this.inputText = text;
     this.open = true;
     this.highlightedIndex = -1;
+    this.typedSinceOpen = true;
   }
 
   handleFocus() {
+    this.typedSinceOpen = false;
     // WHY: cancel a pending blur close so a quick re-focus does not collapse the list.
     if (this._blurTimer !== null) {
       clearTimeout(this._blurTimer);
@@ -158,7 +170,8 @@ export class ComboboxHandler<V> {
     if (!this.open) {
       if (e.key === 'ArrowDown' || e.key === 'Enter') {
         this.open = true;
-        this.highlightedIndex = 0;
+        this.typedSinceOpen = false;
+        this.highlightedIndex = this.choice ? -1 : 0;
         return true;
       }
       return false;
@@ -258,7 +271,7 @@ export class ComboboxHandler<V> {
 
   highlightSegments(text: string): MatchSegments | null {
     const q = this.inputText.trim();
-    if (!q) return null;
+    if (!q || this.showsEveryEntry) return null;
     const idx = text.toLowerCase().indexOf(q.toLowerCase());
     if (idx === -1) return null;
     return {

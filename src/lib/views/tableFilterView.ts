@@ -10,6 +10,27 @@ export interface DayRangeView {
   reversed: boolean;
 }
 
+/** WHY: the control beside the filter type: a list to choose from, a box to type in, or none. */
+export type SubmitFilterChoice =
+  | { control: 'list'; label: string; items: { value: string; label: string }[] }
+  | { control: 'text'; label: string; placeholder: string };
+
+// WHY: a list too big to filter as the person types: nothing left of Submit acts before Submit. The
+// box after it is the view's own `text`, over the rows already there. SubmitFilterBar draws it.
+export interface SubmitFilterView {
+  readonly types: { value: string; label: string }[];
+  readonly type: string;
+  readonly choice: SubmitFilterChoice | null;
+  readonly value: string;
+  readonly days: { from: string; to: string } | null;
+  /** WHY: takes the place of the count and turns Submit off; empty when the filter can be sent. */
+  readonly problem: string;
+  setType: (type: string) => void;
+  setValue: (value: string) => void;
+  setDays: (from: string, to: string) => void;
+  submit: () => void;
+}
+
 // WHY: what FilterBar draws, so a table filtered in the browser (DataTableFilter) and one
 // filtered on the server (ServerList) look and behave the same.
 export interface TableFilterView {
@@ -33,6 +54,8 @@ export interface TableFilterView {
   readonly ticks?: TickCount[];
   setTick?: (key: string, on: boolean) => void;
   clear: () => void;
+  /** WHY: a list that sets this gets SubmitFilterBar instead of FilterBar, and offers no dropdowns or ticks. */
+  readonly submitFilter?: SubmitFilterView;
 }
 
 // WHY: a list whose handler owns its rows, its sort and its Download (a ServerList, or rows the
@@ -43,6 +66,8 @@ export interface TableSource<Row extends object> extends TableFilterView {
   readonly loading: boolean;
   /** WHY: DataTable hands over its remembered sort before the first load, so that load already uses it. */
   useSort: (column: string | null, descending: boolean) => void;
+  /** WHY: a list whose box filters the rows it holds matches the words in the columns showing, so a hidden column never matches. */
+  useColumns?: (visible: () => DataTableColumn<Row>[]) => void;
   sortBy: (column: string | null, descending: boolean) => void;
   downloadAll: (visible: DataTableColumn<Row>[], name: string) => Promise<void> | void;
 }

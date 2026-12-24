@@ -208,6 +208,11 @@ describe('findBlockProblems', () => {
     expect(problems('a.ts', '// explains\n// not a marker\nconst a = 1;')).toEqual(['1:untagged']);
   });
 
+  test('findBlockProblems_WithACopyMarker_ShouldPassOnlyWhenItGivesAReason', () => {
+    expect(problems('a.svelte', '<!-- ui-copy: reviewed - one word on every list -->\n<p>a</p>')).toEqual([]);
+    expect(problems('a.svelte', '<!-- ui-copy: reviewed -->\n<p>a</p>')).toEqual(['1:untagged']);
+  });
+
   test('findBlockProblems_WithCssAndMarkupComments_ShouldNeedATag', () => {
     expect(problems('a.css', '/* plain */\n.a { color: red; }\n/* WHY: tagged */')).toEqual(['1:untagged']);
     expect(problems('A.svelte', '<!-- plain -->\n<!-- WHY: ok -->')).toEqual(['1:untagged']);
