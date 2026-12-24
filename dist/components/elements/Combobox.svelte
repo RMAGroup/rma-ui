@@ -59,6 +59,8 @@
   // WHY: allowFreeText, clearAfterSelect, showCode, searched and choice are fixed per mount, not reactive.
   const h = new ComboboxHandler<any>({ allowFreeText, clearAfterSelect, showCode, searched, choice });
 
+  let box: HTMLInputElement | undefined;
+
   // WHY: Math.random() is safe: a presentational id for aria-controls, created once, not a key or
   // a domain id.
   const listboxId = `combobox-list-${Math.random().toString(36).slice(2, 9)}`;
@@ -73,12 +75,19 @@
   // event; and a click on selected text clears the selection after the click event, hence the timer.
   function reopenWithTextSelected(input: HTMLInputElement) {
     if (!h.open) h.handleFocus();
-    if (h.showsEveryEntry) setTimeout(() => input.select());
+    selectUnlessTyping(input);
+  }
+
+  // WHY: the next word typed replaces the chosen entry's label instead of adding to it. The timer lets
+  // the box take its new text first.
+  function selectUnlessTyping(input: HTMLInputElement | undefined) {
+    if (choice && (!h.open || h.showsEveryEntry)) setTimeout(() => input?.select());
   }
 </script>
 
 <div data-testid={testid} class="combobox-wrapper{extraClass ? ` ${extraClass}` : ''}{canClear ? ' combobox-wrapper--has-clear' : ''}{choice ? ' combobox-wrapper--choice' : ''}">
   <input
+    bind:this={box}
     type="text"
     role="combobox"
     class="combobox-input"
@@ -107,7 +116,9 @@
     onblur={() => h.handleBlur(allowFreeText ? (v) => onchange?.(v) : undefined)}
     onkeydown={(e) => {
       const consumed = h.handleKeydown(e, (v) => onchange?.(v));
-      if (consumed) e.preventDefault();
+      if (!consumed) return;
+      e.preventDefault();
+      selectUnlessTyping(e.currentTarget);
     }}
   />
 
@@ -141,6 +152,7 @@
             // WHY: stops the input's blur firing before the click selects.
             e.preventDefault();
             h.selectItem(item, (v) => onchange?.(v));
+            selectUnlessTyping(box);
           }}
         >
           {#if showCode}<span class="combobox-option__code">{#if codeSegs}{codeSegs.before}<strong class="combobox-match">{codeSegs.match}</strong>{codeSegs.after}{:else}{item.code}{/if}</span>{/if}

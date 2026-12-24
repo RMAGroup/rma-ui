@@ -16,6 +16,7 @@ export type SubmitFilterChoice = {
         value: string;
         label: string;
     }[];
+    loading?: boolean;
 } | {
     control: 'text';
     label: string;

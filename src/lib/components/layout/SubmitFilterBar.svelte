@@ -98,6 +98,7 @@
         items={asItems(submit.choice.items)}
         value={submit.value || null}
         placeholder={submit.choice.label}
+        loading={submit.choice.loading}
         showCode={false}
         choice
         onchange={(value) => value !== null && submit.setValue(String(value))}

@@ -12,7 +12,7 @@ export interface DayRangeView {
 
 /** WHY: the control beside the filter type: a list to choose from, a box to type in, or none. */
 export type SubmitFilterChoice =
-  | { control: 'list'; label: string; items: { value: string; label: string }[] }
+  | { control: 'list'; label: string; items: { value: string; label: string }[]; loading?: boolean }
   | { control: 'text'; label: string; placeholder: string };
 
 // WHY: a list too big to filter as the person types: nothing left of Submit acts before Submit. The
