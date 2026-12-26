@@ -1,6 +1,9 @@
 <script lang="ts">
   import { persistToStorage } from '$lib/util/persistToStorage';
 
+  // CONTRACT(Browser): with no max, Chrome's date box takes a six-digit year (202612).
+  const LAST_FOUR_DIGIT_YEAR_DAY = '9999-12-31';
+
   interface Props {
     value: string;
     id?: string;
@@ -22,7 +25,7 @@
     disabled = false,
     required = false,
     min,
-    max,
+    max = LAST_FOUR_DIGIT_YEAR_DAY,
     storageKey,
     testid,
     oninput,
