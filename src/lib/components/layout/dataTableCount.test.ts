@@ -8,7 +8,7 @@ const rows = (n: number) => Array.from({ length: n }, (_, i) => ({ code: `C${i}`
 
 function countOn(props: Record<string, unknown>): string {
   const { body } = render(DataTable as unknown as Component<Record<string, unknown>>, {
-    props: { name: 'customers', title: 'Customers', columns: [{ key: 'code', label: 'Code' }], filter: true, ...props },
+    props: { name: 'customers', title: 'Parties', columns: [{ key: 'code', label: 'Code' }], filter: true, ...props },
   });
   const from = body.slice(body.indexOf('data-testid="dt-customers-count"'));
   const text = from.slice(from.indexOf('>') + 1, from.indexOf('filter-bar__controls')).replace(/<!--.*?-->/g, '');
@@ -32,6 +32,10 @@ describe('DataTable', () => {
     expect(countOn({ rows: rows(9), noun: NOUN, maxRows: 5 })).toBe('5 of 9 customers');
   });
 
+  test('DataTable_WhenTheTitleNamesTheRows_ShouldGiveTheNumbersAlone', () => {
+    expect(countOn({ rows: rows(3), noun: NOUN, total: 1240, title: 'Customers' })).toBe('3 of 1,240');
+  });
+
   test('DataTable_WhenLoadingOrFailed_ShouldNotCount', () => {
     expect(countOn({ rows: [], noun: NOUN, loading: true })).toBe('');
     expect(countOn({ rows: [], noun: NOUN, loadFailed: true })).toBe('');
@@ -39,7 +43,7 @@ describe('DataTable', () => {
 
   test('DataTable_WithEveryRowShown_ShouldKeepRoomForBothNumbers', () => {
     const { body } = render(DataTable as unknown as Component<Record<string, unknown>>, {
-      props: { name: 'customers', title: 'Customers', columns: [{ key: 'code', label: 'Code' }], filter: true, rows: rows(3), noun: NOUN },
+      props: { name: 'customers', title: 'Parties', columns: [{ key: 'code', label: 'Code' }], filter: true, rows: rows(3), noun: NOUN },
     });
     expect(/filter-bar__count--resting[^>]*>([^<]*)</.exec(body)?.[1]).toBe('3 of 3 customers');
   });

@@ -441,19 +441,19 @@ describe('findTintedButtons', () => {
   test('findTintedButtons_WithButtonSharedAndListRowClasses_ShouldListButtonsOnlyAndAllowListRowTint', () => {
     for (const c of [
       'tab', 'tabs-toggle', 'dt-sort', 'dialog-close', 'panel-close', 'vr-rail__item', 'activity-metric', 'metric--clickable',
-      'chip-remove', 'selector-trigger', 'combobox-clear', 'segmented-control__option', 'text-input-clear', 'file-picker__clear',
+      'chip-remove', 'combobox-clear', 'segmented-control__option', 'text-input-clear', 'file-picker__clear',
       'filter-bar__reset',
     ]) {
       expect(BUTTON_LIKE_CLASSES).toContain(c);
     }
     expect([...BUTTON_SHARED_CLASSES]).toEqual(['active', 'signing-in', 'small', 'metric', 'avatar', 'dashboard-figure']);
     for (const c of BUTTON_SHARED_CLASSES) expect(BUTTON_LIKE_CLASSES).not.toContain(c);
-    for (const c of ['selector-option', 'combobox-option', 'search-dropdown__row', 'bar-list__row', 'column-chart__column']) {
+    for (const c of ['combobox-option', 'search-dropdown__row', 'bar-list__row', 'column-chart__column']) {
       expect(BUTTON_LIKE_CLASSES).not.toContain(c);
       expect(BUTTON_SHARED_CLASSES).not.toContain(c);
       expect(LIST_ROW_CLASSES).toContain(c);
     }
-    expect(findTintedButtons('.selector-option--highlighted { background: var(--primary-tint-bg); }\n.search-dropdown__row:hover { background: var(--primary-tint-bg); }')).toEqual([]);
+    expect(findTintedButtons('.combobox-option--highlighted { background: var(--primary-tint-bg); }\n.search-dropdown__row:hover { background: var(--primary-tint-bg); }')).toEqual([]);
   });
 
   test('findTintedButtons_WithSelectorStylingANonButtonElement_ShouldAllowTint', () => {
@@ -513,7 +513,7 @@ test('styledCompound_WithSelectors_ShouldReturnLastCompoundWithoutNot', () => {
 });
 
 test('unlistedButtonClasses_WithClasses_ShouldReturnThoseNotNamedListedSharedOrModifiers', () => {
-  expect(unlistedButtonClasses(['nav-button', 'copy-btn', 'tab', 'tab--group-end', 'selector-option--selected', 'small', 'active', 'avatar', 'primary'])).toEqual(['primary']);
+  expect(unlistedButtonClasses(['nav-button', 'copy-btn', 'tab', 'tab--group-end', 'combobox-option--highlighted', 'small', 'active', 'avatar', 'primary'])).toEqual(['primary']);
   expect(unlistedButtonClasses(['brand-new-thing', 'another', 'brand-new-thing'])).toEqual(['another', 'brand-new-thing']);
 });
 

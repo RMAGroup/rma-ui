@@ -2,6 +2,8 @@
 // state and highlight.
 import { codeAndName } from '../../util/codeAndName';
 import { joinPresentWithDots, plainSpaces } from '../../util/separators';
+/** WHY: the "All customers" or "Not set" row stands for no choice, so typed text never matches it. */
+const isNoChoice = (item) => item.value === null || item.value === '';
 export const fullTextOf = (item, showCode) => joinPresentWithDots([showCode ? item.code : null, item.label, item.sublabel]);
 export class ComboboxHandler {
     items = $state([]);
@@ -55,6 +57,8 @@ export class ComboboxHandler {
         const codeFirst = [];
         const labelRest = [];
         for (const it of this.items) {
+            if (isNoChoice(it))
+                continue;
             const codeMatch = this.showCode && it.code.toLowerCase().startsWith(q);
             if (codeMatch) {
                 codeFirst.push(it);

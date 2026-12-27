@@ -16,6 +16,10 @@ interface Props<V> {
     label?: string;
     /** WHY: the chosen entry, for its label when a searched list does not hold it. */
     selectedItem?: ComboboxItem<V> | null;
+    id?: string;
+    /** WHY: named so the browser reports no unnamed field. */
+    name?: string;
+    size?: 'xtra-small' | 'small' | 'medium' | 'large';
     testid?: string;
     class?: string;
     onchange?: (value: V | null) => void;

@@ -4,6 +4,7 @@ declare function $$render<V extends string | number>(): {
         items: {
             value: V;
             label: string;
+            sublabel?: string;
             mark?: MarkKind;
             resting?: boolean;
         }[];
@@ -11,16 +12,17 @@ declare function $$render<V extends string | number>(): {
         onchange?: (value: V | null) => void;
         disabled?: boolean;
         loading?: boolean;
+        /** WHY: also the first row, which stands for no choice ("All customers"). */
         placeholder?: string;
-        errorMessage?: string | null;
         id?: string;
+        name?: string;
+        title?: string;
         storageKey?: string;
-        /** WHY: accepted for call-site compatibility but not rendered: the app uses no ARIA. */
-        ariaLabel?: string;
         testid?: string;
         class?: string;
         size?: "xtra-small" | "small" | "medium" | "large";
         labelTitle?: boolean;
+        fill?: boolean;
     };
     exports: {};
     bindings: "";

@@ -1,6 +1,6 @@
 import { computePosition, flip, shift, offset, size, hide, autoUpdate } from '@floating-ui/dom';
 export function floatingPosition(node, params) {
-    const { referenceEl, placement, offset: gap, positionedClass, fitViewportHeight, onreferencehidden } = params;
+    const { referenceEl, placement, offset: gap, positionedClass, fitViewportHeight, atLeastReferenceWidth, onreferencehidden } = params;
     const middleware = [offset(gap), flip(), shift({ padding: 8 })];
     if (fitViewportHeight) {
         middleware.push(size({
@@ -13,6 +13,8 @@ export function floatingPosition(node, params) {
     if (onreferencehidden)
         middleware.push(hide());
     async function update() {
+        if (atLeastReferenceWidth)
+            node.style.minWidth = `${referenceEl.getBoundingClientRect().width}px`;
         const { x, y, middlewareData } = await computePosition(referenceEl, node, {
             placement,
             strategy: 'fixed',

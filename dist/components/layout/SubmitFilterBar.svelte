@@ -7,6 +7,7 @@
   import StatusText from '../elements/StatusText.svelte';
   import TextInput from '../elements/TextInput.svelte';
   import ListDownloadButton from './ListDownloadButton.svelte';
+  import { nounBeside } from '../../reactiveQueryHandlers/listCount';
   import ListTitle from './ListTitle.svelte';
   import type { SubmitFilterView, TableFilterView } from '../../views/tableFilterView';
 
@@ -26,6 +27,7 @@
 
   let { filter, submit, testid, placeholder, ondownload, title, notice, pageFilter = false, before, help, trailing }: Props = $props();
 
+  const countNoun = $derived(nounBeside(title, filter.count?.noun));
   const message = $derived(notice || filter.downloadError);
   const asItems = (options: { value: string; label: string }[]) => options.map((o) => ({ ...o, code: '' }));
 
@@ -123,7 +125,7 @@
 
 {#snippet countOrProblem()}
   <span class={['submit-filter__count', submit.problem && 'submit-filter__count--problem']} role="status" data-testid={`${testid}-count`}>
-    {#if submit.problem}{submit.problem}{:else if filter.count}<Count value={filter.count.shown} total={filter.count.total} noun={filter.count.noun?.one} plural={filter.count.noun?.many} />{/if}
+    {#if submit.problem}{submit.problem}{:else if filter.count}<Count value={filter.count.shown} total={filter.count.total} noun={countNoun?.one} plural={countNoun?.many} />{/if}
   </span>
 {/snippet}
 

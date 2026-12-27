@@ -12,12 +12,14 @@ export interface FloatingPositionParams {
   positionedClass: string;
   /** WHY: the box's class sets `overflow-y: auto`, so a capped list scrolls inside instead of running off the screen. */
   fitViewportHeight?: boolean;
+  /** WHY: a list of choices is as wide as its longest row, and never narrower than the box that opens it. */
+  atLeastReferenceWidth?: boolean;
   /** WHY: a box must never float over the toolbar or the app header after its trigger has scrolled away. */
   onreferencehidden?: () => void;
 }
 
 export function floatingPosition(node: HTMLElement, params: FloatingPositionParams) {
-  const { referenceEl, placement, offset: gap, positionedClass, fitViewportHeight, onreferencehidden } = params;
+  const { referenceEl, placement, offset: gap, positionedClass, fitViewportHeight, atLeastReferenceWidth, onreferencehidden } = params;
 
   const middleware: Middleware[] = [offset(gap), flip(), shift({ padding: 8 })];
   if (fitViewportHeight) {
@@ -33,6 +35,7 @@ export function floatingPosition(node: HTMLElement, params: FloatingPositionPara
   if (onreferencehidden) middleware.push(hide());
 
   async function update() {
+    if (atLeastReferenceWidth) node.style.minWidth = `${referenceEl.getBoundingClientRect().width}px`;
     const { x, y, middlewareData } = await computePosition(referenceEl, node, {
       placement,
       strategy: 'fixed',

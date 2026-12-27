@@ -136,7 +136,7 @@ test('ownerOf_WithTheRealMap_ShouldListTheShippingComponentsAndTheClassesTheyAlo
   expect(ownerOf('panel-chip-danger')?.component).toBe('Badge');
   expect(ownerOf('tabs-container--collapsed')?.component).toBe('Tabs');
   expect(ownerOf('status-text')?.component).toBe('StatusText');
-  expect(ownerOf('selector-option--selected')?.component).toBe('Selector');
+  expect(ownerOf('selector-sizer')?.component).toBe('Selector');
   expect(ownerOf('action-hint__text')?.component).toBe('ActionHint');
   expect(ownerOf('status-mark--done')?.component).toBe('StatusMark');
   expect(ownerOf('status-mark__shape')?.component).toBe('StatusMark');

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { floatingPosition } from '../../util/floatingPosition';
+  import StatusMark from './StatusMark.svelte';
   import { ComboboxHandler, fullTextOf, type ComboboxItem } from './comboboxHandler.svelte';
 
   function scrollSelectedIntoView(node: HTMLElement, highlighted: boolean) {
@@ -27,6 +29,10 @@
     label?: string;
     /** WHY: the chosen entry, for its label when a searched list does not hold it. */
     selectedItem?: ComboboxItem<V> | null;
+    id?: string;
+    /** WHY: named so the browser reports no unnamed field. */
+    name?: string;
+    size?: 'xtra-small' | 'small' | 'medium' | 'large';
     testid?: string;
     class?: string;
     onchange?: (value: V | null) => void;
@@ -49,6 +55,9 @@
     choice = false,
     label,
     selectedItem = null,
+    id,
+    name,
+    size,
     testid,
     class: extraClass,
     onchange,
@@ -60,6 +69,19 @@
   const h = new ComboboxHandler<any>({ allowFreeText, clearAfterSelect, showCode, searched, choice });
 
   let box: HTMLInputElement | undefined;
+
+  // WHY: a list wider than its box may cover what is beside it, so names are read whole; it moves left
+  // or above the box only when the window has no room.
+  const besideBox = (node: HTMLElement) =>
+    floatingPosition(node, {
+      referenceEl: box!,
+      placement: 'bottom-start',
+      offset: 0,
+      positionedClass: 'combobox-list--positioned',
+      atLeastReferenceWidth: true,
+    });
+
+  const shownMark = $derived(h.inputText === h.selectedLabel ? h.selectedItem?.mark : undefined);
 
   // WHY: Math.random() is safe: a presentational id for aria-controls, created once, not a key or
   // a domain id.
@@ -85,12 +107,15 @@
   }
 </script>
 
-<div data-testid={testid} class="combobox-wrapper{extraClass ? ` ${extraClass}` : ''}{canClear ? ' combobox-wrapper--has-clear' : ''}{choice ? ' combobox-wrapper--choice' : ''}">
+<div data-testid={testid} class="combobox-wrapper{extraClass ? ` ${extraClass}` : ''}{canClear ? ' combobox-wrapper--has-clear' : ''}{choice ? ' combobox-wrapper--choice' : ''}{shownMark ? ' combobox-wrapper--marked' : ''}">
+  {#if shownMark}<span class="combobox-mark"><StatusMark mark={shownMark} /></span>{/if}
   <input
     bind:this={box}
     type="text"
     role="combobox"
-    class="combobox-input"
+    {id}
+    {name}
+    class={['combobox-input', size]}
     value={h.inputText}
     {disabled}
     placeholder={loading ? 'Loading…' : placeholder}
@@ -137,14 +162,14 @@
   {/if}
 
   {#if h.open && !disabled && h.filtered.length > 0}
-    <ul id={listboxId} class="combobox-list" role="listbox">
+    <ul id={listboxId} class="combobox-list" role="listbox" use:besideBox>
       {#each h.filtered as item, i (item.value)}
         {@const isHighlighted = h.effectiveHighlightedIndex === i}
         {@const codeSegs = h.highlightSegments(item.code)}
         {@const labelSegs = h.highlightSegments(item.label)}
         {@const sublabelSegs = item.sublabel ? h.highlightSegments(item.sublabel) : null}
         <li
-          class="combobox-option{isHighlighted ? ' combobox-option--highlighted' : ''}{showCode ? '' : ' combobox-option--no-code'}"
+          class="combobox-option{isHighlighted ? ' combobox-option--highlighted' : ''}{showCode ? '' : ' combobox-option--no-code'}{item.resting ? ' combobox-option--resting' : ''}"
           role="option"
           aria-selected={item.value === h.selectedValue}
           title={fullTextOf(item, showCode)}
@@ -157,7 +182,7 @@
           }}
         >
           {#if showCode}<span class="combobox-option__code">{#if codeSegs}{codeSegs.before}<strong class="combobox-match">{codeSegs.match}</strong>{codeSegs.after}{:else}{item.code}{/if}</span>{/if}
-          <span class="combobox-option__label">{#if labelSegs}{labelSegs.before}<strong class="combobox-match">{labelSegs.match}</strong>{labelSegs.after}{:else}{item.label}{/if}</span>
+          <span class="combobox-option__label">{#if item.mark}<StatusMark mark={item.mark} />{' '}{/if}{#if labelSegs}{labelSegs.before}<strong class="combobox-match">{labelSegs.match}</strong>{labelSegs.after}{:else}{item.label}{/if}</span>
           {#if item.sublabel}
             <span class="combobox-option__sublabel">{#if sublabelSegs}{sublabelSegs.before}<strong class="combobox-match">{sublabelSegs.match}</strong>{sublabelSegs.after}{:else}{item.sublabel}{/if}</span>
           {/if}
@@ -167,6 +192,6 @@
   {/if}
 
   {#if h.open && !disabled && h.filtered.length === 0 && !loading}
-    <div class="combobox-empty" role="status">No matches</div>
+    <div class="combobox-list combobox-empty" role="status" use:besideBox>No matches</div>
   {/if}
 </div>

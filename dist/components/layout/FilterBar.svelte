@@ -3,7 +3,6 @@
   import Count from '../elements/Count.svelte';
   import Button from '../elements/Button.svelte';
   import Checkbox from '../elements/Checkbox.svelte';
-  import Combobox from '../elements/Combobox.svelte';
   import DateInput from '../elements/DateInput.svelte';
   import Selector from '../elements/Selector.svelte';
   import Stack from '../elements/Stack.svelte';
@@ -17,7 +16,7 @@
   import { ANY_DAYS, CHOSEN_DAYS, dayChoiceItems, dayChoiceOf, dayPresets } from './dayPresets';
   import type { FacetView, TickCount } from '../../reactiveQueryHandlers/listNarrowing';
   import { formatNumber } from '../../util/formatNumber';
-  import type { ListCount } from '../../reactiveQueryHandlers/listCount';
+  import { nounBeside, type ListCount } from '../../reactiveQueryHandlers/listCount';
   import type { TableFilterView } from '../../views/tableFilterView';
 
   // WHY: title, count, box, then the dropdowns, from the left, so the eye lands on the box; Reset and
@@ -59,6 +58,7 @@
   const facets = $derived(offeredFacets(filter.facetViews));
   const ticks = $derived(filter.ticks ?? []);
   const days = $derived(filter.days ?? null);
+  const countNoun = $derived(nounBeside(title, filter.count?.noun));
   const message = $derived(notice || filter.downloadError);
   const presets = $derived(days ? dayPresets(days.ahead, new Date()) : []);
   const dayChoice = $derived(days ? (choosingDays ? CHOSEN_DAYS : dayChoiceOf(presets, days.from, days.to)) : ANY_DAYS);
@@ -84,7 +84,7 @@
   });
 
   // WHY: always both numbers, as "30 changes" becomes "12 of 30 changes" on the first key typed.
-  const reserveText = ({ shown, total, noun }: ListCount): string => `${formatNumber(shown)} of ${formatNumber(total)} ${noun?.many ?? ''}`.trim();
+  const reserveText = ({ shown, total, noun }: ListCount): string => `${formatNumber(shown)} of ${formatNumber(total)} ${nounBeside(title, noun)?.many ?? ''}`.trim();
 
   function chooseDays(choice: string | null): void {
     if (!filter.setDays) return;
@@ -157,7 +157,7 @@
     <span class="filter-bar__count">
       {#if filter.countReserve}<span class="filter-bar__count--resting" aria-hidden="true">{reserveText(filter.countReserve)}</span>{/if}
       <span data-testid={`${testid}-count`}>
-        {#if filter.count}<Count value={filter.count.shown} total={filter.count.total} noun={filter.count.noun?.one} plural={filter.count.noun?.many} />{/if}
+        {#if filter.count}<Count value={filter.count.shown} total={filter.count.total} noun={countNoun?.one} plural={countNoun?.many} />{/if}
       </span>
     </span>
   {/if}
@@ -165,27 +165,15 @@
 
 {#snippet choices(list: FacetView[], tickList: TickCount[], withDays: boolean)}
   {#each list as facet (facet.key)}
-    {#if facet.typed}
-      <Combobox
-        class="filter-bar__typed"
-        testid={`${testid}-${facet.key}`}
-        items={facet.items.map((i) => ({ value: i.value, code: '', label: i.label }))}
-        value={facet.value}
-        placeholder={facet.placeholder}
-        showCode={false}
-        onchange={(v) => filter.setFacet(facet.key, v === null ? null : String(v))}
-      />
-    {:else}
-      <Selector
-        class="filter-bar__choice"
-        testid={`${testid}-${facet.key}`}
-        items={facet.items}
-        value={facet.value}
-        placeholder={facet.placeholder}
-        labelTitle
-        onchange={(v) => filter.setFacet(facet.key, v === null ? null : String(v))}
-      />
-    {/if}
+    <Selector
+      class="filter-bar__choice"
+      testid={`${testid}-${facet.key}`}
+      items={facet.items}
+      value={facet.value}
+      placeholder={facet.placeholder}
+      labelTitle
+      onchange={(v) => filter.setFacet(facet.key, v === null ? null : String(v))}
+    />
   {/each}
   {#each tickList as tick (tick.key)}
     <Checkbox

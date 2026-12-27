@@ -1,3 +1,4 @@
+import type { MarkKind } from '../../util/statusMarks';
 export interface MatchSegments {
     before: string;
     match: string;
@@ -8,6 +9,9 @@ export interface ComboboxItem<V> {
     code: string;
     label: string;
     sublabel?: string;
+    mark?: MarkKind;
+    /** WHY: listed but muted, as no row on the list has it. */
+    resting?: boolean;
 }
 export declare const fullTextOf: (item: ComboboxItem<unknown>, showCode: boolean) => string;
 export declare class ComboboxHandler<V> {

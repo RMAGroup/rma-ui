@@ -494,7 +494,6 @@ export const BUTTON_LIKE_CLASSES: readonly string[] = [
   'provider-choice',
   'role-badge-toggle',
   'segmented-control__option',
-  'selector-trigger',
   'record-overview__fold',
   'tab',
   'tabs-toggle',
@@ -508,7 +507,6 @@ export const BUTTON_SHARED_CLASSES: readonly string[] = ['active', 'signing-in',
 
 // WHY: these list rows are buttons whose tint is a row highlight, not a button fill.
 export const LIST_ROW_CLASSES: readonly string[] = [
-  'selector-option',
   'combobox-option',
   'search-dropdown__row',
   'bar-list__row',

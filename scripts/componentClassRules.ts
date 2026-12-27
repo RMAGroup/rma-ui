@@ -118,8 +118,7 @@ export const COMPONENT_CLASS_OWNERS: readonly ClassOwner[] = [
     // neither is listed.
     component: 'Selector',
     path: 'src/lib/components/elements/Selector.svelte',
-    classes: ['selector-auto-width', 'selector-sizer', 'selector-list'],
-    families: ['selector-trigger', 'selector-option'],
+    classes: ['selector-auto-width', 'selector-sizer'],
   },
   {
     component: 'ActionReasons',

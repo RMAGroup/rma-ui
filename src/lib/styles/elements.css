@@ -208,8 +208,6 @@ select:disabled {
 .select-wrapper {
   display: block;
   width: 100%;
-  /* WHY: position:relative anchors Selector.svelte's absolutely positioned .selector-list popup. */
-  position: relative;
 }
 
 .select-field {
@@ -264,124 +262,6 @@ select:disabled {
 
 .selector-sizer.large {
   font-size: var(--font-size-large);
-}
-
-.selector-trigger {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  font-family: inherit;
-  font-size: var(--font-size);
-  padding: var(--padding-select);
-  color: inherit;
-  background: var(--cardBg);
-  border: 1px solid var(--lineColor);
-  border-radius: var(--borderRadius);
-  outline: none;
-  line-height: 1.2;
-  vertical-align: middle;
-  height: 38px;
-  cursor: pointer;
-  text-align: left;
-}
-
-.selector-trigger:not(:disabled):hover {
-  border-color: var(--border-hover);
-}
-
-.selector-trigger:focus {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: var(--input-focus-ring);
-}
-
-.selector-trigger:disabled {
-  color: var(--text-disabled);
-  border: 1px solid var(--lineColor);
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.selector-trigger.small {
-  padding: var(--padding-button-small);
-  font-size: var(--font-size-small);
-  height: 30px;
-}
-
-.selector-trigger.xtra-small {
-  padding: var(--padding-button-xtra-small);
-  font-size: var(--font-size-small);
-  height: 26px;
-}
-
-.selector-trigger.large {
-  padding: var(--padding-button-large);
-  font-size: var(--font-size-large);
-  height: 46px;
-}
-
-.selector-trigger__label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.selector-trigger__arrow {
-  flex-shrink: 0;
-  color: var(--text-muted);
-  font-size: var(--font-size-small);
-}
-
-.selector-list {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  z-index: var(--hover-container-z-index);
-  background: var(--cardBg);
-  border: var(--line);
-  border-radius: var(--borderRadius);
-  box-shadow: var(--shadow-2);
-  list-style: none;
-  margin: var(--space-xs) 0 0;
-  padding: var(--space-xs) 0;
-  max-height: 260px;
-  overflow-y: auto;
-}
-
-.selector-option {
-  display: block;
-  width: 100%;
-  padding: var(--space-xs) var(--space-md);
-  cursor: pointer;
-  font-size: var(--font-size);
-  font-family: inherit;
-  background: none;
-  border: none;
-  text-align: left;
-  color: var(--textColor);
-  /* WHY: truncate rather than wrap: the list is pinned to the trigger's width, and a deliberately capped
-     trigger can be narrower than one option. */
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.selector-option:hover,
-.selector-option--highlighted {
-  background: var(--primary-tint-bg);
-}
-
-.selector-option--selected {
-  font-weight: 600;
-}
-
-.selector-option--resting {
-  color: var(--text-disabled);
 }
 
 .date-input-field {
@@ -2645,9 +2525,7 @@ body:has(.harness-banner) {
 
 /* WHY: a status word stays on one line wherever it sits in a row (a table row must not grow). */
 .data-table .status-mark,
-.selector-trigger .status-mark,
-.selector-option .status-mark,
-.selector-sizer .status-mark,
+.combobox-wrapper .status-mark,
 .view-toolbar__lead .status-mark,
 .segmented-control__option .status-mark,
 .checkbox-wrapper .status-mark {
@@ -4287,7 +4165,7 @@ header.app-header.local .search-launcher.header-search {
 
 /* WHY: the trigger inherits the header's text colour onto its card fill; restore the normal text colour so
    the value is readable. */
-.harness-switcher .selector-trigger {
+.harness-switcher .combobox-wrapper {
   color: var(--textColor);
 }
 
@@ -4331,14 +4209,6 @@ header.app-header:has(.harness-switcher) .search-launcher.header-search {
   .harness-switcher .select-wrapper.selector-auto-width {
     width: 9rem;
     min-width: 0;
-  }
-
-  /* WHY: the popup is pinned to the trigger width by default; sizing it to the widest persona name keeps
-       options from ellipsising. */
-  .harness-switcher .selector-list {
-    right: auto;
-    min-width: 100%;
-    width: max-content;
   }
 }
 
@@ -5789,14 +5659,6 @@ button.filter-bar__close-button:hover {
   margin-left: auto;
 }
 
-.filter-bar .combobox-wrapper.filter-bar__typed {
-  width: 11rem;
-}
-
-.filter-bar__folded .combobox-wrapper.filter-bar__typed {
-  width: 100%;
-}
-
 .filter-bar__days {
   display: inline-flex;
   align-items: center;
@@ -6070,32 +5932,6 @@ button.filter-bar__close-button:hover {
   padding: 0;
 }
 
-.view-toolbar .selector-trigger.xtra-small {
-  padding: var(--padding-button-xtra-small);
-  font-size: var(--font-size-small);
-  height: 26px;
-}
-
-.view-toolbar .selector-trigger.small {
-  padding: var(--padding-button-small);
-  font-size: var(--font-size-small);
-  height: var(--toolbar-control-height);
-}
-
-.view-toolbar .selector-trigger.large {
-  padding: var(--padding-button-large);
-  font-size: var(--font-size-large);
-  height: 46px;
-}
-
-/* WHY: without this compound, `.view-toolbar button`'s 30px and padding beat .selector-option's own
-   declarations. height:auto so a row follows its padding and line-height. */
-.view-toolbar .selector-option {
-  height: auto;
-  padding: var(--space-xs) var(--space-md);
-  font-size: var(--font-size);
-}
-
 /* WHY: one row, never wrap: the one text box shrinks first and every other control keeps its natural width.
    Every selector is compounded with `.view-toolbar` so it out-ranks the base `.view-toolbar
    input/select/button` rules on specificity, not source order. */
@@ -6142,9 +5978,12 @@ button.filter-bar__close-button:hover {
   flex: 0 0 auto;
 }
 
-.view-toolbar.view-toolbar--single-row select,
-.view-toolbar.view-toolbar--single-row .selector-trigger {
+.view-toolbar.view-toolbar--single-row select {
   padding-inline: 0.45rem;
+}
+
+.view-toolbar.view-toolbar--single-row .selector-auto-width .combobox-input {
+  padding-left: 0.45rem;
 }
 
 .view-toolbar.view-toolbar--single-row .selector-sizer {
@@ -7050,22 +6889,27 @@ button.filter-bar__close-button:hover {
   display: block;
 }
 
+/* WHY: positioned by floatingPosition (fixed), so a scrolling or clipped area never cuts the list. It is as
+   wide as its longest row up to a readable line, whatever the width of its box. */
 .combobox-list {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
+  position: fixed;
+  visibility: hidden;
+  width: max-content;
+  max-width: min(32rem, calc(100vw - 1rem));
   z-index: var(--hover-container-z-index);
   background: var(--cardBg);
   border: var(--line);
-  border-top: none;
-  border-radius: 0 0 var(--borderRadius) var(--borderRadius);
+  border-radius: var(--borderRadius);
   box-shadow: var(--shadow-2);
   list-style: none;
   margin: 0;
   padding: 0;
   max-height: 260px;
   overflow-y: auto;
+}
+
+.combobox-list--positioned {
+  visibility: visible;
 }
 
 .combobox-option {
@@ -7092,6 +6936,10 @@ button.filter-bar__close-button:hover {
 
 .combobox-option[aria-selected="true"] {
   font-weight: 600;
+}
+
+.combobox-option--resting {
+  color: var(--text-disabled);
 }
 
 /* WHY: 16ch holds a 15-character code whole; a longer one is cut, so it cannot run over the name. */
@@ -7135,7 +6983,7 @@ button.filter-bar__close-button:hover {
   font-style: normal;
 }
 
-.combobox-empty {
+.combobox-list.combobox-empty {
   padding: var(--space-sm) var(--space-md);
   color: var(--text-muted);
   font-size: var(--font-size-small);
@@ -7164,6 +7012,19 @@ button.filter-bar__close-button:hover {
 .combobox-wrapper--choice .combobox-input {
   padding-right: 1.75rem;
   text-overflow: ellipsis;
+}
+
+.combobox-mark {
+  position: absolute;
+  top: 50%;
+  left: var(--space-sm);
+  transform: translateY(-50%);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.combobox-wrapper--marked .combobox-input {
+  padding-left: 1.6rem;
 }
 
 .combobox-clear {
@@ -8052,6 +7913,11 @@ button.role-badge-toggle.role-badge-toggle--selected:not(:disabled):hover {
 .view-toolbar__controls .combobox-wrapper {
   flex: 0 0 auto;
   width: 16rem;
+}
+
+/* WHY: a dropdown's box takes the width its .select-wrapper worked out. */
+.view-toolbar__controls .select-wrapper .combobox-wrapper {
+  width: 100%;
 }
 
 /* WHY: vertical Tabs share the menu row look through these selector lists, never by copying NavItem's classes

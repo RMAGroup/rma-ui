@@ -3,6 +3,7 @@
 
 import { codeAndName } from '$lib/util/codeAndName';
 import { joinPresentWithDots, plainSpaces } from '$lib/util/separators';
+import type { MarkKind } from '$lib/util/statusMarks';
 
 export interface MatchSegments {
   before: string;
@@ -15,7 +16,13 @@ export interface ComboboxItem<V> {
   code: string;
   label: string;
   sublabel?: string;
+  mark?: MarkKind;
+  /** WHY: listed but muted, as no row on the list has it. */
+  resting?: boolean;
 }
+
+/** WHY: the "All customers" or "Not set" row stands for no choice, so typed text never matches it. */
+const isNoChoice = (item: ComboboxItem<unknown>): boolean => item.value === null || item.value === '';
 
 export const fullTextOf = (item: ComboboxItem<unknown>, showCode: boolean): string =>
   joinPresentWithDots([showCode ? item.code : null, item.label, item.sublabel]);
@@ -90,6 +97,7 @@ export class ComboboxHandler<V> {
     const labelRest: ComboboxItem<V>[] = [];
 
     for (const it of this.items) {
+      if (isNoChoice(it)) continue;
       const codeMatch = this.showCode && it.code.toLowerCase().startsWith(q);
       if (codeMatch) {
         codeFirst.push(it);

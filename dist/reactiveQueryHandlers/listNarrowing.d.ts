@@ -97,8 +97,6 @@ export interface FacetView {
      * showing, so a keystroke can neither add nor remove a control.
      */
     offered: boolean;
-    /** WHY: too many items to scroll, so FilterBar draws a box that narrows them as the person types. */
-    typed?: boolean;
 }
 export interface Analysis<Row> {
     /** WHY: NOT cut to the cap, so counts and Download see every match. */

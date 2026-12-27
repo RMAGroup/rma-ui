@@ -48,8 +48,12 @@ describe('SubmitFilterBar', () => {
   test('SubmitFilterBar_WithAProblem_ShouldShowItInsteadOfTheCountAndTurnSubmitOff', () => {
     const body = barOf(submitFilter({ problem: 'From is after To' }));
     expect(body).toContain('From is after To');
-    expect(body).not.toContain('Showing 2 of 9 papers');
+    expect(body).not.toContain('data-testid="dt-papers-count"><span class="list-count"');
     expect(submitButton(body)).toContain('disabled');
+  });
+
+  test('SubmitFilterBar_WhenTheTitleNamesTheRows_ShouldNotRepeatThemInTheCount', () => {
+    expect(barOf(submitFilter())).not.toContain(' papers');
   });
 
   test('SubmitFilterBar_WithNothingToReset_ShouldDrawNoReset', () => {
