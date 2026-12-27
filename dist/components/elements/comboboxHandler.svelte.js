@@ -1,7 +1,8 @@
 // WHY: one instance per mounted Combobox, not a singleton: each has its own input text, open
 // state and highlight.
 import { codeAndName } from '../../util/codeAndName';
-import { plainSpaces } from '../../util/separators';
+import { joinPresentWithDots, plainSpaces } from '../../util/separators';
+export const fullTextOf = (item, showCode) => joinPresentWithDots([showCode ? item.code : null, item.label, item.sublabel]);
 export class ComboboxHandler {
     items = $state([]);
     selectedValue = $state(null);

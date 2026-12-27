@@ -7070,8 +7070,9 @@ button.filter-bar__close-button:hover {
 
 .combobox-option {
   display: grid;
-  /* WHY: at least 2.5rem and grows to its code, so a long code is never squeezed into the name. */
-  grid-template-columns: minmax(2.5rem, max-content) 1fr auto;
+  /* WHY: the name takes the width it needs before the sublabel does, and the sublabel keeps at least
+     a quarter. */
+  grid-template-columns: minmax(2.5rem, max-content) minmax(0, max-content) minmax(25%, 1fr);
   align-items: baseline;
   gap: var(--space-sm);
   padding: var(--space-xs) var(--space-md);
@@ -7081,7 +7082,7 @@ button.filter-bar__close-button:hover {
 }
 
 .combobox-option--no-code {
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, max-content) minmax(25%, 1fr);
 }
 
 .combobox-option:hover,
@@ -7093,7 +7094,11 @@ button.filter-bar__close-button:hover {
   font-weight: 600;
 }
 
+/* WHY: 16ch holds a 15-character code whole; a longer one is cut, so it cannot run over the name. */
 .combobox-option__code {
+  max-width: 16ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-family: var(--font-mono);
   font-size: var(--font-size-small);
   color: var(--text-muted);
@@ -7106,10 +7111,22 @@ button.filter-bar__close-button:hover {
   white-space: nowrap;
 }
 
+/* WHY: with no sublabel the name takes the sublabel's column too. */
+.combobox-option__label:last-child {
+  grid-column: 2 / -1;
+}
+
+.combobox-option--no-code .combobox-option__label:last-child {
+  grid-column: 1 / -1;
+}
+
 .combobox-option__sublabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
   font-size: var(--font-size-small);
   color: var(--text-muted);
-  white-space: nowrap;
 }
 
 .combobox-match {

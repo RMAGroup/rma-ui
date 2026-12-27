@@ -9,6 +9,7 @@ export interface ComboboxItem<V> {
     label: string;
     sublabel?: string;
 }
+export declare const fullTextOf: (item: ComboboxItem<unknown>, showCode: boolean) => string;
 export declare class ComboboxHandler<V> {
     items: ComboboxItem<V>[];
     selectedValue: V;

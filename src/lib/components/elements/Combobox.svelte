@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ComboboxHandler, type ComboboxItem } from './comboboxHandler.svelte';
+  import { ComboboxHandler, fullTextOf, type ComboboxItem } from './comboboxHandler.svelte';
 
   function scrollSelectedIntoView(node: HTMLElement, highlighted: boolean) {
     if (highlighted) node.scrollIntoView({ block: 'nearest' });
@@ -147,6 +147,7 @@
           class="combobox-option{isHighlighted ? ' combobox-option--highlighted' : ''}{showCode ? '' : ' combobox-option--no-code'}"
           role="option"
           aria-selected={item.value === h.selectedValue}
+          title={fullTextOf(item, showCode)}
           use:scrollSelectedIntoView={isHighlighted}
           onmousedown={(e) => {
             // WHY: stops the input's blur firing before the click selects.

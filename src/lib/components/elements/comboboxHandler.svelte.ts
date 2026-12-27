@@ -2,7 +2,7 @@
 // state and highlight.
 
 import { codeAndName } from '$lib/util/codeAndName';
-import { plainSpaces } from '$lib/util/separators';
+import { joinPresentWithDots, plainSpaces } from '$lib/util/separators';
 
 export interface MatchSegments {
   before: string;
@@ -16,6 +16,9 @@ export interface ComboboxItem<V> {
   label: string;
   sublabel?: string;
 }
+
+export const fullTextOf = (item: ComboboxItem<unknown>, showCode: boolean): string =>
+  joinPresentWithDots([showCode ? item.code : null, item.label, item.sublabel]);
 
 export class ComboboxHandler<V> {
   items = $state<ComboboxItem<V>[]>([]);
