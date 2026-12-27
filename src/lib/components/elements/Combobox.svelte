@@ -94,17 +94,22 @@
 
   const canClear = $derived((allowFreeText ? h.inputText !== '' : h.selectedValue !== null) && !disabled && !choice);
 
-  // CONTRACT(Browser): the box keeps the focus after a choice, so a second click brings no focus
-  // event; and a click on selected text clears the selection after the click event, hence the timer.
-  function reopenWithTextSelected(input: HTMLInputElement) {
+  const showsChosenEntry = () => choice && (!h.open || h.showsEveryEntry);
+
+  // CONTRACT(Browser): the box keeps the focus after a choice, so a second press brings no focus event;
+  // and the browser's own handling of a press puts a caret in the text, so a letter typed at once would
+  // join the chosen entry's label instead of replacing it.
+  function openWithTextSelected(e: MouseEvent & { currentTarget: HTMLInputElement }) {
+    if (e.button !== 0 || !showsChosenEntry()) return;
+    e.preventDefault();
+    e.currentTarget.focus();
     if (!h.open) h.handleFocus();
-    selectUnlessTyping(input);
+    e.currentTarget.select();
   }
 
-  // WHY: the next word typed replaces the chosen entry's label instead of adding to it. The timer lets
-  // the box take its new text first.
-  function selectUnlessTyping(input: HTMLInputElement | undefined) {
-    if (choice && (!h.open || h.showsEveryEntry)) setTimeout(() => input?.select());
+  // WHY: the timer lets the box take its new text first; typing may have begun by then.
+  function selectOnceTextIsSet(input: HTMLInputElement) {
+    if (showsChosenEntry()) setTimeout(() => showsChosenEntry() && input.select());
   }
 </script>
 
@@ -136,16 +141,14 @@
       if (choice) e.currentTarget.select();
       onfocus?.();
     }}
-    onclick={(e) => {
-      if (choice) reopenWithTextSelected(e.currentTarget);
-    }}
+    onmousedown={openWithTextSelected}
     onblur={() => h.handleBlur(allowFreeText ? (v) => onchange?.(v) : undefined)}
     onkeydown={(e) => {
       const consumed = h.handleKeydown(e, (v) => onchange?.(v));
       if (!consumed) return;
       e.preventDefault();
       if (e.key === 'Escape') keepPanelOpenOnThisEscape();
-      selectUnlessTyping(e.currentTarget);
+      selectOnceTextIsSet(e.currentTarget);
     }}
   />
 
@@ -180,7 +183,7 @@
             // WHY: stops the input's blur firing before the click selects.
             e.preventDefault();
             h.selectItem(item, (v) => onchange?.(v));
-            selectUnlessTyping(box);
+            if (box) selectOnceTextIsSet(box);
           }}
         >
           {#if showCode}<span class="combobox-option__code">{#if codeSegs}{codeSegs.before}<strong class="combobox-match">{codeSegs.match}</strong>{codeSegs.after}{:else}{item.code}{/if}</span>{/if}
