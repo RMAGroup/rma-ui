@@ -50,6 +50,16 @@ describe('Button', () => {
     expect(out).toContain('disabled');
     expect(out).toContain('Refreshing the shipment');
   });
+
+  test('Button_OnARecordThatBlocksItsOperation_ShouldDisableOnlyThatOneWithTheReason', () => {
+    configureRmaUiForTests({
+      access: { canPerform: () => true, recordBlock: (op) => (op === 'saveShipment' ? 'This shipment is locked.' : undefined) },
+    });
+    expect(save()).toContain('disabled');
+    expect(save()).toContain('This shipment is locked.');
+    expect(render(Button, { props: { operationName: 'unlockShipment' } as never }).body).not.toContain('disabled');
+    expect(render(Button, { props: { ungated: true } }).body).not.toContain('disabled');
+  });
 });
 
 describe('Link', () => {

@@ -35,6 +35,8 @@ export interface RmaUiAccess {
   canPerform(operation: MutationName): boolean;
   loaded(): boolean;
   afterAction: { readonly locked: boolean; readonly notice: string | undefined };
+  /** WHY: why this operation is off on the record shown (a locked shipment); undefined leaves it on. */
+  recordBlock?(operation: MutationName): string | undefined;
 }
 
 export interface RmaUiApp {

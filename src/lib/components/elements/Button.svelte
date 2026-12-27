@@ -83,10 +83,11 @@
     );
 
   const locked = () => !!operationName && rmaUi().access.afterAction.locked;
+  const recordBlock = () => (operationName ? rmaUi().access.recordBlock?.(operationName) : undefined);
 
   // WHY: an icon-only button's title is its name, so the reason it cannot be used goes on a second line.
   const disabledReason = () =>
-    (reasonShown ? undefined : gate().notice) ?? (disabledWhenReadOnly && rmaUi().app.readOnlyMode() ? READ_ONLY_NOTICE : undefined) ?? (locked() ? rmaUi().access.afterAction.notice : undefined);
+    (reasonShown ? undefined : gate().notice) ?? (disabledWhenReadOnly && rmaUi().app.readOnlyMode() ? READ_ONLY_NOTICE : undefined) ?? recordBlock() ?? (locked() ? rmaUi().access.afterAction.notice : undefined);
   const titleWithReason = () => {
     const reason = disabledReason();
     return reason && title ? `${title}\n${reason}` : (reason ?? title);
@@ -99,7 +100,7 @@
   <button
     type="button"
     class={classes}
-    disabled={disabled || gate().disabled || locked() || (disabledWhenReadOnly && rmaUi().app.readOnlyMode())}
+    disabled={disabled || gate().disabled || locked() || recordBlock() !== undefined || (disabledWhenReadOnly && rmaUi().app.readOnlyMode())}
     title={titleWithReason()}
     data-testid={testid}
     {autofocus}
