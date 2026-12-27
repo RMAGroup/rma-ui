@@ -1,5 +1,6 @@
 <script lang="ts">
   import { floatingPosition } from '../../util/floatingPosition';
+  import { keepPanelOpenOnThisEscape } from '../../util/slideoutEscape';
   import StatusMark from './StatusMark.svelte';
   import { ComboboxHandler, fullTextOf, type ComboboxItem } from './comboboxHandler.svelte';
 
@@ -119,7 +120,7 @@
     value={h.inputText}
     {disabled}
     placeholder={loading ? 'Loading…' : placeholder}
-    aria-label={label ?? 'Search'}
+    aria-label={label ?? (id ? undefined : 'Search')}
     title={label}
     aria-autocomplete="list"
     aria-expanded={h.open}
@@ -143,6 +144,7 @@
       const consumed = h.handleKeydown(e, (v) => onchange?.(v));
       if (!consumed) return;
       e.preventDefault();
+      if (e.key === 'Escape') keepPanelOpenOnThisEscape();
       selectUnlessTyping(e.currentTarget);
     }}
   />

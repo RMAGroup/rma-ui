@@ -253,6 +253,13 @@ select:disabled {
   white-space: nowrap;
 }
 
+/* CONTRACT(Browser): a text box brings a width of its own (about 20 characters) into max-content, which would
+   floor every short dropdown; width 0 takes that out, and min-width fills what the sizer worked out. */
+.selector-auto-width .combobox-input {
+  width: 0;
+  min-width: 100%;
+}
+
 /* WHY: measure at the trigger's per-tier font size: a large trigger (15px, above the 13px root) would
    otherwise under-measure and ellipsize. */
 .selector-sizer.small,
@@ -5668,6 +5675,11 @@ button.filter-bar__close-button:hover {
 
 .filter-bar__days .date-input-field {
   width: 10.75rem;
+}
+
+/* WHY: a count of days in a bar is a few digits; at the base 100% it takes a line of its own. */
+.filter-bar .number-input-field {
+  width: 5rem;
 }
 
 .filter-bar__days-label,

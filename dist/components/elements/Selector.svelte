@@ -56,6 +56,7 @@
 
   // CONTRACT(Browser): setting an input's value fires no change event, and persistToStorage saves on one.
   function choose(chosen: V | null) {
+    if (chosen === value) return;
     onchange?.(chosen);
     wrapper?.dispatchEvent(new Event('change'));
   }
@@ -77,7 +78,7 @@
   {/if}
   <Combobox
     {id}
-    {name}
+    name={name ?? testid}
     {size}
     {testid}
     items={rows}

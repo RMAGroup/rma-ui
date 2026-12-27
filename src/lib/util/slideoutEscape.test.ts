@@ -1,5 +1,5 @@
-import { describe, expect, test } from 'bun:test';
-import { handleSlideoutEscape } from './slideoutEscape';
+import { afterEach, describe, expect, test } from 'bun:test';
+import { keepPanelOpenOnThisEscape, handleSlideoutEscape } from './slideoutEscape';
 import { overlayRegistry } from './overlayRegistry';
 
 // CONTRACT(Browser): a keypress reaches every mounted listener in turn and stopImmediatePropagation
@@ -66,5 +66,36 @@ describe('handleSlideoutEscape', () => {
     expect(handleSlideoutEscape({ ...e, key: 'Escape' }, { show: false, token: p.token, close: () => {} })).toBe(false);
     expect(stopped).toBe(false);
     p.release();
+  });
+});
+
+describe('keepPanelOpenOnThisEscape', () => {
+  const before = { document: globalThis.document, window: globalThis.window };
+  afterEach(() => void Object.assign(globalThis, before));
+
+  function pressing() {
+    const [page, view] = [new EventTarget(), new EventTarget()];
+    Object.assign(globalThis, { document: page, window: view });
+    let reached = 0;
+    keepPanelOpenOnThisEscape();
+    page.addEventListener('keyup', () => reached++);
+    const keyup = (key: string) => {
+      page.dispatchEvent(Object.assign(new Event('keyup'), { key }));
+      return reached;
+    };
+    return { keyup, view };
+  }
+
+  test('keepPanelOpenOnThisEscape_WithTwoEscapes_ShouldHoldBackTheFirstOnly', () => {
+    const { keyup } = pressing();
+    expect(keyup('a')).toBe(1);
+    expect(keyup('Escape')).toBe(1);
+    expect(keyup('Escape')).toBe(2);
+  });
+
+  test('keepPanelOpenOnThisEscape_WhenTheWindowLosesTheFocus_ShouldLetTheNextEscapeThrough', () => {
+    const { keyup, view } = pressing();
+    view.dispatchEvent(new Event('blur'));
+    expect(keyup('Escape')).toBe(1);
   });
 });
