@@ -152,7 +152,7 @@
 
 {#snippet count()}
   {#if filter.countNote}
-    <span class={['filter-bar__count', !filter.countNote.showing && 'filter-bar__count--resting']}>{filter.countNote.text}</span>
+    <span class={['filter-bar__count', !filter.countNote.showing && 'filter-bar__count--resting']}><span class="filter-bar__note">{filter.countNote.text}</span></span>
   {:else}
     <span class="filter-bar__count">
       {#if filter.countReserve}<span class="filter-bar__count--resting" aria-hidden="true">{reserveText(filter.countReserve)}</span>{/if}

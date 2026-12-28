@@ -5578,9 +5578,18 @@ button.command-panel__header-button:hover:not(:disabled) {
 }
 
 .filter-bar__title {
-  font-size: 1.25rem;
+  font-size: var(--list-title-size);
   margin: 0;
   white-space: nowrap;
+}
+
+/* WHY: the bar centres its items, and centring puts smaller text above the title's baseline. A zero-width
+   character of the title's size gives the subtitle and the count the title's line, so all three share a baseline. */
+.filter-bar--titled .filter-bar__subtitle::before,
+.filter-bar--titled .filter-bar__note::before,
+.filter-bar--titled .list-count::before {
+  content: '\200b';
+  font-size: var(--list-title-size);
 }
 
 .filter-bar__subtitle {
