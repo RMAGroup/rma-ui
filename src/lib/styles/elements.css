@@ -552,9 +552,10 @@ button.danger-trigger:not(:disabled):hover {
   border-color: var(--danger);
 }
 
-/* WHY: matches vp-client's disabled button, the design source: a light fade of 0.7 and no not-allowed cursor. */
+/* WHY: a light fade and the plain arrow: a hand would promise a click, and not-allowed reads as an error. */
 button:disabled {
   opacity: 0.7;
+  cursor: default;
 }
 
 button.link {
@@ -6168,6 +6169,13 @@ button.filter-bar__close-button:hover {
 .link:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+/* WHY: a text-only button has no outline to fade, so blue and a hover underline would still read as a link that
+   works. */
+button.link:disabled {
+  color: var(--text-muted);
+  text-decoration: none;
 }
 
 /* WHY: a square one cell line high (1lh), so a row with no other buttons keeps the height of the other dense
