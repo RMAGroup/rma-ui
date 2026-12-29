@@ -43,7 +43,8 @@ export function measureRecordSections(node: HTMLElement, params: MeasureRecordSe
     const scroller = node.parentElement;
     if (!scroller) return;
     const style = getComputedStyle(scroller);
-    const available = scroller.clientHeight - (Number.parseFloat(style.paddingTop) || 0);
+    // WHY: the scroller's own padding is not room for the sections; counting it left them scrolling with no tabs.
+    const available = scroller.clientHeight - (Number.parseFloat(style.paddingTop) || 0) - (Number.parseFloat(style.paddingBottom) || 0);
     lastHeight = node.getBoundingClientRect().height;
     lastVersion = current.version;
     current.onmeasure(key, { contentHeight: lastHeight, availableHeight: available });
