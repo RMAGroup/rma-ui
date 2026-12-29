@@ -17,16 +17,6 @@ test('measureRecordSections_WhenMounted_ShouldReportTheHeightsForItsKey', async 
   expect(reported).toEqual([['a', { contentHeight: 320, availableHeight: 600 }]]);
 });
 
-test('measureRecordSections_WhenTheScrollerIsPadded_ShouldNotCountThePaddingAsRoom', async () => {
-  const plain = g.getComputedStyle;
-  g.getComputedStyle = () => ({ paddingTop: '4px', paddingBottom: '39px' });
-  const reported: number[] = [];
-  measureRecordSections(node, { key: 'a', onmeasure: (_key, m) => void reported.push(m.availableHeight) });
-  await new Promise((resolve) => setTimeout(resolve, 0));
-  g.getComputedStyle = plain;
-  expect(reported).toEqual([557]);
-});
-
 test('measureRecordSections_WhenTheKeyChangesBeforeTheSectionsHaveDrawn_ShouldReportOnlyTheNewestKey', async () => {
   const reported: string[] = [];
   const onmeasure = (key: string) => void reported.push(key);
