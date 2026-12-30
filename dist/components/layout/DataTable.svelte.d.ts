@@ -7,6 +7,8 @@ import type { AppDataTableColumn } from '../../views/appDataTableColumn';
 export interface DataTableColumn<Row extends object> extends AppDataTableColumn<Row> {
     key: keyof Row & string;
     label: string;
+    /** WHY: the Download heading where `label` is shortened to keep the column narrow. */
+    exportLabel?: string;
     format?: DateFormat;
     /** WHY: not routed through Link.svelte, so this route-agnostic table stays free of `AppPath`;
      *  `p(...)` at the column definition checks the route. Null renders plain text. */

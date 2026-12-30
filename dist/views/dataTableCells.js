@@ -55,7 +55,7 @@ export const downloadColumns = (visible) => visible.filter((c) => !c.open);
 export function tableSheet(visible, rows) {
     const columns = downloadColumns(visible);
     return {
-        columns: columns.map((c) => ({ header: c.label, format: c.format ? EXCEL_DATE_FORMATS[c.format] : undefined })),
+        columns: columns.map((c) => ({ header: c.exportLabel ?? c.label, format: c.format ? EXCEL_DATE_FORMATS[c.format] : undefined })),
         rows: rows.map((row) => columns.map((c) => cellValue(c, row))),
     };
 }

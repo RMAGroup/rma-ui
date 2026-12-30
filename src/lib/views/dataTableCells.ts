@@ -62,7 +62,7 @@ export const downloadColumns = <T extends object>(visible: DataTableColumn<T>[])
 export function tableSheet<T extends object>(visible: DataTableColumn<T>[], rows: readonly T[]): XlsxSheet {
   const columns = downloadColumns(visible);
   return {
-    columns: columns.map((c) => ({ header: c.label, format: c.format ? EXCEL_DATE_FORMATS[c.format] : undefined })),
+    columns: columns.map((c) => ({ header: c.exportLabel ?? c.label, format: c.format ? EXCEL_DATE_FORMATS[c.format] : undefined })),
     rows: rows.map((row) => columns.map((c) => cellValue(c, row))),
   };
 }

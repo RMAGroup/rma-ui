@@ -81,6 +81,11 @@ describe('tableSheet', () => {
     expect(sheet.rows[0].slice(0, 3)).toEqual(['2026-5001-TH', 'Bangkok', 'In transit']);
   });
 
+  test('tableSheet_WithExportLabel_ShouldHeadTheColumnWithItAndOthersWithTheirLabel', () => {
+    const short: DataTableColumn<Row> = { key: 'office', label: 'Off', exportLabel: 'Office' };
+    expect(tableSheet([code, short], rows).columns.map((c) => c.header)).toEqual(['Shipment', 'Office']);
+  });
+
   test('tableSheet_WithHiddenColumn_ShouldDownloadOnlyTheColumnsShown', () => {
     expect(tableSheet([code, pieces], rows).columns.map((c) => c.header)).toEqual(['Shipment', 'Pieces']);
   });
