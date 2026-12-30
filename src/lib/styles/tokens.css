@@ -132,6 +132,8 @@
   --font-size-xl: 1.5rem;
   --font-size-2xl: 2rem;
   --font-size-3xl: 2.5rem;
+  /* WHY: a list bar's title; its subtitle and count take their line from it. A side panel sets it smaller. */
+  --list-title-size: 1.25rem;
   --line-height: 1.5;
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;

@@ -27,7 +27,12 @@
   let { col, row, cell, place }: Props = $props();
 
   const clips = $derived(!cell && clipsCell(col));
+  const isAmount = $derived(col.numeric && typeof row[col.key] === 'number');
 </script>
+
+{#snippet plainValue()}
+  {isAmount ? formatNumber(row[col.key] as number, col.decimals) : (row[col.key] ?? '')}
+{/snippet}
 
 <td
   style:text-align={col.justify}
@@ -79,7 +84,7 @@
         {:else if col.format}
           <FormattedDate value={row[col.key] as string | null} format={col.format} />
         {:else}
-          {row[col.key] ?? ''}
+          {@render plainValue()}
         {/if}
       </a>
     {:else if truncateLimit(col)}
@@ -88,7 +93,7 @@
     {:else if col.format}
       <FormattedDate value={row[col.key] as string | null} format={col.format} />
     {:else}
-      {row[col.key] ?? ''}
+      {@render plainValue()}
     {/if}
     <!-- WHY: the suffix renders after the link or the text either way, since only some rows resolve an href. -->
     {#if col.suffix}
@@ -102,8 +107,8 @@
   {:else if truncateLimit(col)}
     {@const t = truncateText(row[col.key], truncateLimit(col) ?? 0)}
     <span title={t.clipped ? String(row[col.key]) : undefined}>{t.display}</span>
-  {:else if col.numeric && typeof row[col.key] === 'number'}
-    {formatNumber(row[col.key] as number, col.decimals)}
+  {:else if isAmount}
+    {@render plainValue()}
   {:else if col.booleanStatus}
     {@const display = activeStatusDisplay(row[col.key] as boolean | null | undefined)}
     <StatusMark label={display.label} mark={display.mark} />

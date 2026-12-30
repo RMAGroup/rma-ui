@@ -236,7 +236,16 @@
     }
   }
 
-  const initial = loadPersisted() ?? defaultSort ?? null;
+  // WHY: a column can stop being sortable after someone sorted by it, and a server list then answers an error on every visit.
+  function rememberedSort(): SortState | null {
+    const saved = loadPersisted();
+    const column = columns.find((col) => col.key === saved?.key);
+    return column && isSortable(column) ? saved : null;
+  }
+
+  const isSortable = (col: DataTableColumn<T>) => !col.open && (col.sortable ?? allowSorting);
+
+  const initial = rememberedSort() ?? defaultSort ?? null;
   let sortKey = $state<(keyof T & string) | null>(initial?.key ?? null);
   let sortDir = $state<SortDir>(initial?.direction ?? 'asc');
 
@@ -244,8 +253,6 @@
     if ((event.target as Element).closest('a, button, input, label, select')) return;
     onrowclick?.(row);
   }
-
-  const isSortable = (col: DataTableColumn<T>) => !col.open && (col.sortable ?? allowSorting);
 
   function toggleSort(col: DataTableColumn<T>) {
     if (!isSortable(col)) return;
