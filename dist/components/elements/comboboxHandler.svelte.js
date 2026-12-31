@@ -18,14 +18,18 @@ export class ComboboxHandler {
     /** WHY: a list people open to look through: it opens on every entry, whatever is chosen, and
      *  narrows only once something is typed. */
     choice;
+    /** WHY: free text with entries on offer: it opens on every entry whatever the box holds, takes an entry only when
+     *  it is picked, and says nothing when none matches. */
+    suggests;
     typedSinceOpen = $state(false);
     /** WHY: a searched list changes as the person types, so the chosen entry may not be in it. */
     knownSelectedItem = $state(null);
     constructor(options) {
         this.choice = options?.choice ?? false;
+        this.suggests = options?.suggests ?? false;
         this.showCode = options?.showCode ?? true;
         this.searched = options?.searched ?? false;
-        this.allowFreeText = options?.allowFreeText ?? false;
+        this.allowFreeText = this.suggests || (options?.allowFreeText ?? false);
         this.clearAfterSelect = options?.clearAfterSelect ?? false;
     }
     _blurTimer = null;
@@ -47,7 +51,10 @@ export class ComboboxHandler {
         // WHY: plain spaces: the held dash of codeAndName is for rendered text, not a field's value.
         return this.showCode ? plainSpaces(codeAndName(item.code, item.label)) : item.label;
     }
-    showsEveryEntry = $derived.by(() => this.choice && !this.typedSinceOpen);
+    get opensOnEveryEntry() {
+        return this.choice || this.suggests;
+    }
+    showsEveryEntry = $derived.by(() => this.opensOnEveryEntry && !this.typedSinceOpen);
     filtered = $derived.by(() => {
         const q = this.inputText.trim().toLowerCase();
         // WHY: a server search has already matched and ranked the items, on more than the label shows
@@ -89,7 +96,7 @@ export class ComboboxHandler {
             if (!this.allowFreeText && this.inputText.trim() !== '') {
                 return 0;
             }
-            if (len === 1)
+            if (len === 1 && !this.suggests)
                 return 0;
         }
         return clamped;
@@ -135,7 +142,7 @@ export class ComboboxHandler {
             if (e.key === 'ArrowDown' || e.key === 'Enter') {
                 this.open = true;
                 this.typedSinceOpen = false;
-                this.highlightedIndex = this.choice ? -1 : 0;
+                this.highlightedIndex = this.opensOnEveryEntry ? -1 : 0;
                 return true;
             }
             return false;

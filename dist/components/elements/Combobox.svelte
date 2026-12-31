@@ -26,6 +26,8 @@
     searched?: boolean;
     /** WHY: for a list with always one entry chosen (a filter type): it opens on every entry and has no clear button. */
     choice?: boolean;
+    /** WHY: free text with entries on offer (the invoice numbers another system holds): it opens on every entry and never needs one. */
+    suggests?: boolean;
     /** WHY: names the box for a screen reader and as its tooltip; the shared name "Search" says nothing beside other boxes. */
     label?: string;
     /** WHY: the chosen entry, for its label when a searched list does not hold it. */
@@ -54,6 +56,7 @@
     showCode = true,
     searched = false,
     choice = false,
+    suggests = false,
     label,
     selectedItem = null,
     id,
@@ -66,8 +69,8 @@
     onfocus,
   }: Props<any> = $props();
 
-  // WHY: allowFreeText, clearAfterSelect, showCode, searched and choice are fixed per mount, not reactive.
-  const h = new ComboboxHandler<any>({ allowFreeText, clearAfterSelect, showCode, searched, choice });
+  // WHY: allowFreeText, clearAfterSelect, showCode, searched, choice and suggests are fixed per mount, not reactive.
+  const h = new ComboboxHandler<any>({ allowFreeText, clearAfterSelect, showCode, searched, choice, suggests });
 
   let box: HTMLInputElement | undefined;
 
@@ -92,15 +95,16 @@
   $effect(() => { h.setSelected(value); });
   $effect(() => { h.setKnownSelectedItem(selectedItem); });
 
-  const canClear = $derived((allowFreeText ? h.inputText !== '' : h.selectedValue !== null) && !disabled && !choice);
+  const canClear = $derived((h.allowFreeText ? h.inputText !== '' : h.selectedValue !== null) && !disabled && !choice);
 
-  const showsChosenEntry = () => choice && (!h.open || h.showsEveryEntry);
+  // WHY: free text already open leaves the caret to the person, who may be correcting what the box holds.
+  const pressSelectsText = () => (h.opensOnEveryEntry && !h.open) || (choice && h.showsEveryEntry);
 
   // CONTRACT(Browser): the box keeps the focus after a choice, so a second press brings no focus event;
   // and the browser's own handling of a press puts a caret in the text, so a letter typed at once would
   // join the chosen entry's label instead of replacing it.
   function openWithTextSelected(e: MouseEvent & { currentTarget: HTMLInputElement }) {
-    if (e.button !== 0 || !showsChosenEntry()) return;
+    if (e.button !== 0 || !pressSelectsText()) return;
     e.preventDefault();
     e.currentTarget.focus();
     if (!h.open) h.handleFocus();
@@ -109,7 +113,7 @@
 
   // WHY: the timer lets the box take its new text first; typing may have begun by then.
   function selectOnceTextIsSet(input: HTMLInputElement) {
-    if (showsChosenEntry()) setTimeout(() => showsChosenEntry() && input.select());
+    if (pressSelectsText()) setTimeout(() => pressSelectsText() && input.select());
   }
 </script>
 
@@ -138,11 +142,11 @@
     }}
     onfocus={(e) => {
       h.handleFocus();
-      if (choice) e.currentTarget.select();
+      if (h.opensOnEveryEntry) e.currentTarget.select();
       onfocus?.();
     }}
     onmousedown={openWithTextSelected}
-    onblur={() => h.handleBlur(allowFreeText ? (v) => onchange?.(v) : undefined)}
+    onblur={() => h.handleBlur(h.allowFreeText ? (v) => onchange?.(v) : undefined)}
     onkeydown={(e) => {
       const consumed = h.handleKeydown(e, (v) => onchange?.(v));
       if (!consumed) return;
@@ -196,7 +200,7 @@
     </ul>
   {/if}
 
-  {#if h.open && !disabled && h.filtered.length === 0 && !loading}
+  {#if h.open && !disabled && h.filtered.length === 0 && !loading && !suggests}
     <div class="combobox-list combobox-empty" role="status" use:besideBox>No matches</div>
   {/if}
 </div>

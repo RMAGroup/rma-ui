@@ -27,6 +27,9 @@ export declare class ComboboxHandler<V> {
     /** WHY: a list people open to look through: it opens on every entry, whatever is chosen, and
      *  narrows only once something is typed. */
     readonly choice: boolean;
+    /** WHY: free text with entries on offer: it opens on every entry whatever the box holds, takes an entry only when
+     *  it is picked, and says nothing when none matches. */
+    readonly suggests: boolean;
     private typedSinceOpen;
     /** WHY: a searched list changes as the person types, so the chosen entry may not be in it. */
     knownSelectedItem: ComboboxItem<V>;
@@ -36,6 +39,7 @@ export declare class ComboboxHandler<V> {
         showCode?: boolean;
         searched?: boolean;
         choice?: boolean;
+        suggests?: boolean;
     });
     private _blurTimer;
     selectedItem: ComboboxItem<V>;
@@ -43,6 +47,7 @@ export declare class ComboboxHandler<V> {
      *  a typed value with no item falls back to String(selectedValue). */
     selectedLabel: string;
     private displayText;
+    get opensOnEveryEntry(): boolean;
     showsEveryEntry: boolean;
     filtered: ComboboxItem<V>[];
     /**
