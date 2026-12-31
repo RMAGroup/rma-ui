@@ -16,7 +16,7 @@
   let { links, activeId, onselect }: Props = $props();
 </script>
 
-<nav class="section-links" use:keepSelectedInView={{ activeId, links }}>
+<nav class="section-links" aria-label="Sections" use:keepSelectedInView={{ activeId, links }}>
   {#each links as link (link.id)}
     <Link
       href={link.href}
