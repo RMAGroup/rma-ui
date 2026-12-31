@@ -10,6 +10,8 @@ declare function $$render<V extends string | number>(): {
         }[];
         value: V | null;
         onchange?: (value: V | null) => void;
+        /** WHY: for a value the page filled in: picking the entry already shown says it is the person's own choice. */
+        onrepick?: (value: V | null) => void;
         disabled?: boolean;
         loading?: boolean;
         /** WHY: also the first row, which stands for no choice ("All customers"). */

@@ -13,6 +13,8 @@
     items: { value: V; label: string; sublabel?: string; mark?: MarkKind; resting?: boolean }[];
     value: V | null;
     onchange?: (value: V | null) => void;
+    /** WHY: for a value the page filled in: picking the entry already shown says it is the person's own choice. */
+    onrepick?: (value: V | null) => void;
     disabled?: boolean;
     loading?: boolean;
     /** WHY: also the first row, which stands for no choice ("All customers"). */
@@ -32,6 +34,7 @@
     items,
     value,
     onchange,
+    onrepick,
     disabled = false,
     loading = false,
     placeholder,
@@ -56,7 +59,10 @@
 
   // CONTRACT(Browser): setting an input's value fires no change event, and persistToStorage saves on one.
   function choose(chosen: V | null) {
-    if (chosen === value) return;
+    if (chosen === value) {
+      onrepick?.(chosen);
+      return;
+    }
     onchange?.(chosen);
     wrapper?.dispatchEvent(new Event('change'));
   }
