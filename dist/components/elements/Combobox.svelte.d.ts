@@ -12,7 +12,8 @@ interface Props<V> {
     searched?: boolean;
     /** WHY: for a list with always one entry chosen (a filter type): it opens on every entry and has no clear button. */
     choice?: boolean;
-    /** WHY: free text with entries on offer (the invoice numbers another system holds): it opens on every entry and never needs one. */
+    /** WHY: free text with entries on offer (the invoice numbers another system holds): it opens on every entry and
+     *  never needs one. With no entries it is a plain text box, and entries may come later without a new input. */
     suggests?: boolean;
     /** WHY: names the box for a screen reader and as its tooltip; the shared name "Search" says nothing beside other boxes. */
     label?: string;

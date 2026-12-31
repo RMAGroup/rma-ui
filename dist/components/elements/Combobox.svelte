@@ -26,7 +26,8 @@
     searched?: boolean;
     /** WHY: for a list with always one entry chosen (a filter type): it opens on every entry and has no clear button. */
     choice?: boolean;
-    /** WHY: free text with entries on offer (the invoice numbers another system holds): it opens on every entry and never needs one. */
+    /** WHY: free text with entries on offer (the invoice numbers another system holds): it opens on every entry and
+     *  never needs one. With no entries it is a plain text box, and entries may come later without a new input. */
     suggests?: boolean;
     /** WHY: names the box for a screen reader and as its tooltip; the shared name "Search" says nothing beside other boxes. */
     label?: string;
@@ -95,10 +96,11 @@
   $effect(() => { h.setSelected(value); });
   $effect(() => { h.setKnownSelectedItem(selectedItem); });
 
-  const canClear = $derived((h.allowFreeText ? h.inputText !== '' : h.selectedValue !== null) && !disabled && !choice);
+  const isPlainText = $derived(suggests && items.length === 0);
+  const canClear = $derived(!isPlainText && (h.allowFreeText ? h.inputText !== '' : h.selectedValue !== null) && !disabled && !choice);
 
   // WHY: free text already open leaves the caret to the person, who may be correcting what the box holds.
-  const pressSelectsText = () => (h.opensOnEveryEntry && !h.open) || (choice && h.showsEveryEntry);
+  const pressSelectsText = () => !isPlainText && ((h.opensOnEveryEntry && !h.open) || (choice && h.showsEveryEntry));
 
   // CONTRACT(Browser): the box keeps the focus after a choice, so a second press brings no focus event;
   // and the browser's own handling of a press puts a caret in the text, so a letter typed at once would
@@ -122,7 +124,7 @@
   <input
     bind:this={box}
     type="text"
-    role="combobox"
+    role={isPlainText ? undefined : 'combobox'}
     {id}
     {name}
     class={['combobox-input', size]}
@@ -131,10 +133,10 @@
     placeholder={loading ? 'Loading…' : placeholder}
     aria-label={label ?? (id ? undefined : 'Search')}
     title={label}
-    aria-autocomplete="list"
-    aria-expanded={h.open}
-    aria-haspopup="listbox"
-    aria-controls={listboxId}
+    aria-autocomplete={isPlainText ? undefined : 'list'}
+    aria-expanded={isPlainText ? undefined : h.open}
+    aria-haspopup={isPlainText ? undefined : 'listbox'}
+    aria-controls={isPlainText ? undefined : listboxId}
     autocomplete="off"
     oninput={(e) => {
       h.handleInput(e.currentTarget.value);
@@ -142,17 +144,19 @@
     }}
     onfocus={(e) => {
       h.handleFocus();
-      if (h.opensOnEveryEntry) e.currentTarget.select();
+      if (h.opensOnEveryEntry && !isPlainText) e.currentTarget.select();
       onfocus?.();
     }}
     onmousedown={openWithTextSelected}
     onblur={() => h.handleBlur(h.allowFreeText ? (v) => onchange?.(v) : undefined)}
     onkeydown={(e) => {
+      if (isPlainText) return;
       const consumed = h.handleKeydown(e, (v) => onchange?.(v));
       if (!consumed) return;
       e.preventDefault();
       if (e.key === 'Escape') keepPanelOpenOnThisEscape();
-      selectOnceTextIsSet(e.currentTarget);
+      // WHY: suggested text is the person's own, so a key that closes the list leaves the caret in it.
+      if (!suggests) selectOnceTextIsSet(e.currentTarget);
     }}
   />
 
